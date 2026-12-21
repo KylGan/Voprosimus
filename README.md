@@ -1,6 +1,6 @@
 # Вопросимус / Voprosimus
 
-**Браузерная интеллектуальная викторина** для одиночной игры, матча с ботом, дуэли на одном устройстве и сетевой игры по WebRTC P2P.
+**Билингвальная браузерная интеллектуальная викторина** для одиночной игры, матчей с ботом, дуэлей на одном устройстве и сетевой игры по WebRTC P2P.
 
 [Русский](#русский) · [English](#english)
 
@@ -10,154 +10,257 @@
 
 ## Русский
 
+### О проекте
+
+**Вопросимус (Voprosimus)** — браузерная интеллектуальная игра, в которой участники отвечают на вопросы и выполняют задания из разных областей знаний. Игра поддерживает одиночный режим, матчи против компьютерного соперника, дуэли двух игроков на одном устройстве и сетевые матчи между двумя игроками.
+
+Проект создан на HTML, CSS и JavaScript. Для запуска не требуются сторонние npm-пакеты, сборщик или обязательный backend-сервер.
+
+### Игровые режимы
+
+- **Соло:** игра одного участника.
+- **Против бота:** матч с настраиваемым компьютерным соперником.
+- **Локальная дуэль:** два игрока используют одно устройство.
+- **Сетевая дуэль:** два игрока соединяются напрямую через WebRTC P2P.
+
+### Категории и задания
+
+В игре представлены 10 категорий знаний:
+
+1. Астрономия.
+2. Биология.
+3. География.
+4. История.
+5. Информатика.
+6. Математика.
+7. Физика.
+8. Химия.
+9. Литература.
+10. Логика.
+
+Банк содержит **2 780 вопросов и заданий**. В игре используются обычные вопросы, задания с несколькими правильными ответами, задания на последовательность и математические задания.
+
+Дополнительные игровые механики включают специальные раунды, секретные задания, способности, риск-механики, серии матчей и режим личного банка времени.
+
 ### Возможности
 
-- **Три локальных формата:** одиночная игра, дуэль двух игроков за одним устройством и матч против настраиваемого бота.
-- **Сетевая игра:** прямое WebRTC P2P-соединение с ручным обменом приглашением и ответом — без собственного игрового сервера и сервера сигнализации.
-- **10 категорий знаний:** астрономия, биология, география, история, информатика, математика, физика, химия, литература и логика.
-- **2 780 заданий**, включая обычные вопросы, задания с несколькими ответами и последовательностями.
-- **Русский и английский языки**, несколько тем оформления, звук, переназначаемые клавиши и подробная статистика матчей.
-- **Настраиваемые правила:** таймеры, серии, механики раундов, пресеты и отдельные профили для локальных режимов.
+- Русский и английский языки интерфейса и игрового контента.
+- Несколько тем оформления и настройка звука.
+- Переназначаемые клавиши управления.
+- Настраиваемые правила, таймеры, сложность и форматы матчей.
+- Сохранение пользовательских настроек и отдельных локальных профилей в браузере.
+- Статистика текущего матча и аналитика результатов.
+- Автоматические проверки логики, данных, локализации и основных интерфейсных сценариев.
 
-### Быстрый запуск
+### Локальный запуск
 
-Требуется современный браузер. Для локального HTTP-сервера выберите один из вариантов:
-
-**Вариант 1 — Node.js (Windows, macOS, Linux)**
+Требуется современный браузер. Для запуска через встроенный локальный сервер нужен **Node.js 22 или новее**.
 
 ```bash
 npm start
 ```
 
-Откройте адрес `http://127.0.0.1:4173/`. Для остановки сервера нажмите `Ctrl+C`.
+Откройте в браузере:
 
-**Вариант 2 — Python 3**
+```text
+http://127.0.0.1:4173/
+```
+
+Для остановки сервера нажмите `Ctrl+C` в терминале.
+
+Альтернативный вариант при установленном Python 3:
 
 ```bash
 python -m http.server 8000
 ```
 
-На Windows при установленном Python Launcher также можно запустить `start-game-windows.bat`: он проверит доступность порта, поднимет локальный сервер и откроет игру в браузере.
+После этого откройте `http://127.0.0.1:8000/`. В Windows также можно запустить `start-game-windows.bat`: скрипт использует Python Launcher (`py -3`), запускает локальный сервер и открывает игру в браузере.
 
-Игра также может открываться напрямую через `index.html`, но локальный HTTP-сервер — рекомендуемый способ запуска и проверки.
+### Разработка и тестирование
 
-### Публикация в GitHub
+Внешние npm-зависимости не требуются. Команды проекта:
 
-1. Создайте на GitHub **пустой** репозиторий (не добавляйте к нему автоматически README, лицензию или `.gitignore` — они уже подготовлены здесь).
-2. Распакуйте этот архив, откройте терминал в папке проекта и выполните:
+| Команда | Назначение |
+|---|---|
+| `npm start` | Запуск локального HTTP-сервера |
+| `npm test` | Запуск полного набора автоматических проверок |
+| `npm run check:syntax` | Проверка синтаксиса JavaScript |
+| `npm run check` | Проверка синтаксиса и запуск всех тестов |
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-   git push -u origin main
-   ```
+Тесты находятся в каталоге `tests/`. Для добавления регрессионной проверки используйте имя файла `tests/validate-<feature>.js`: общий runner автоматически находит такие файлы.
 
-3. В настройках репозитория укажите краткое описание и при желании добавьте topics: `quiz`, `html5-game`, `javascript`, `webrtc`, `multiplayer`, `education`.
+GitHub Actions настроен на запуск `npm run check` при push, pull request и вручную. CI проверяет проект на Node.js 22, 24 и 26.
 
-Для запуска игры непосредственно с GitHub можно отдельно включить GitHub Pages: приложение статическое и не требует сборки. Это необязательная настройка; сам репозиторий и CI работают без Pages.
+### Сетевая игра: архитектура и ограничения
 
-### Сетевая игра и приватность
+Сетевой режим использует **WebRTC DataChannel** для прямой передачи данных между двумя браузерами. Для установления соединения игроки вручную обмениваются SDP-приглашением и ответом.
 
-Сетевой режим использует WebRTC DataChannel. Игроки обмениваются SDP-приглашением и ответом вручную. Для обнаружения сетевых адресов настроен публичный STUN Google; собственного сервера сигнализации и TURN-сервера в проекте нет.
+В текущую поставку включён публичный STUN Google. Собственный сервер сигнализации и TURN-сервер в проект не входят. При необходимости TURN-сервер можно передать через `window.VOPROSIMUS_TURN_SERVERS` до загрузки `js/network.js`; для публичного развёртывания следует использовать краткоживущие учётные данные, выдаваемые серверной частью.
 
-- Прямое соединение может быть недоступно из-за NAT или настроек firewall.
-- WebRTC P2P может раскрыть собеседнику ваш публичный IP-адрес. Подключайтесь только к людям, которым доверяете.
-- TURN можно настроить через `window.VOPROSIMUS_TURN_SERVERS` до загрузки `js/network.js`. Для надёжного публичного развёртывания используйте TURN-провайдера и краткоживущие credentials, выдаваемые серверной частью. Не добавляйте постоянные секреты в публичный репозиторий.
-- Если канал окончательно закрывается или ICE переходит в `failed`, в текущей схеме потребуется создать новую комнату и повторно обменяться данными подключения.
+Ограничения сетевого режима:
 
-Для сетевой игры используйте только соединения с людьми, которым доверяете; не публикуйте приглашения, ответы SDP и временные TURN-credentials.
+- Прямое P2P-соединение может не установиться из-за NAT, firewall или сетевых ограничений.
+- Без TURN-ретранслятора доступность соединения зависит от сети обоих участников.
+- WebRTC P2P может раскрыть собеседнику ваш **публичный IP-адрес**. Подключайтесь только к людям, которым доверяете.
+- При окончательном отказе или закрытии соединения может потребоваться создать новое приглашение и повторить обмен данными подключения.
+- Встроенного автоматического подбора соперников и централизованной системы комнат нет.
 
-### Разработка и тесты
+Не публикуйте SDP-приглашения, ответы подключения и временные TURN-credentials. Не добавляйте постоянные секреты в открытый репозиторий.
 
-Зависимости npm не требуются. Нужен Node.js 22 или новее.
+### Хранение данных и другие ограничения
 
-```bash
-npm start           # локальный сервер разработки
-npm test            # полный набор автоматических проверок
-npm run check:syntax # синтаксис всех JavaScript-файлов
-npm run check       # синтаксис + полный набор тестов
-```
+- Настройки и отдельные локальные профили хранятся в `localStorage` браузера. Они не синхронизируются между устройствами или разными браузерами. Очистка данных сайта может удалить эти сохранения.
+- Статистика матча и статистика открытой сессии рассчитываются в памяти приложения. Сессионные показатели сохраняются между матчами в пределах одной открытой страницы, но сбрасываются после перезагрузки.
+- В проекте нет пользовательских аккаунтов, облачного сохранения, централизованной базы данных или серверного рейтинга.
+- Игровая логика выполняется на стороне клиента. Отдельного авторитетного игрового сервера, который проверяет результаты сетевых матчей, нет; поэтому текущую версию не следует считать защищённой соревновательной платформой с серверной античит-системой.
+- Приложение использует обычные JavaScript-файлы, подключённые в определённом порядке через `index.html`. Порядок подключений важен: скрипты используют общие глобальные объекты. Изменять порядок следует только вместе с проверкой зависимостей и тестов.
+- Автоматические тесты запускаются в Node.js и не заменяют ручную проверку приложения в целевых браузерах, на мобильных устройствах и в сетях с разными настройками NAT/firewall.
 
-Тесты запускаются непосредственно на Node.js и находятся в `tests/`. Для добавления регрессионной проверки создайте файл `tests/validate-<feature>.js`: общий runner автоматически найдёт его.
-
-Перед отправкой pull request рекомендуется выполнить `npm run check` и вручную проверить основной пользовательский сценарий в браузере.
+База вопросов проходит автоматические проверки структуры и локализации. Это не заменяет редакционную проверку фактической точности, актуальности и однозначности формулировок каждого задания.
 
 ### Структура проекта
 
 ```text
 .
+├── .github/                # GitHub Actions, шаблоны Issues и Pull Request
 ├── assets/                 # favicon и локальные ресурсы
 ├── css/                    # стили приложения
 ├── js/                     # игровые модули, данные и локализация
-│   └── categories/          # наборы вопросов по категориям
-├── tests/                  # автономные регрессионные проверки
+│   └── categories/         # вопросы по категориям
+├── tests/                  # автоматические проверки
 ├── tools/                  # локальный сервер и служебные скрипты
-├── .github/                # CI и шаблоны GitHub Issues
 ├── index.html              # точка входа приложения
-├── package.json            # команды разработки без npm-зависимостей
-└── start-game-windows.bat  # лаунчер для Windows
+├── package.json            # команды проекта
+├── README.md               # документация
+├── CONTRIBUTING.md         # правила участия в разработке
+├── SECURITY.md             # политика безопасности
+└── LICENSE                 # лицензия MIT
 ```
-
-**Важно:** порядок `<script>`-подключений в конце `index.html` намеренный. Модули используют общие глобальные объекты, поэтому при добавлении или перестановке файлов сначала проверьте зависимости и запустите весь набор тестов.
 
 ### Участие в проекте
 
-Сообщения об ошибках и предложения по улучшению можно отправлять через GitHub Issues. Перед созданием issue проверьте, не существует ли уже похожего обращения. Правила разработки описаны в [CONTRIBUTING.md](CONTRIBUTING.md), сведения о безопасности — в [SECURITY.md](SECURITY.md).
+Сообщения об ошибках и предложения по улучшению можно отправлять через GitHub Issues. Перед созданием обращения проверьте, не существует ли уже похожего. Правила разработки описаны в [CONTRIBUTING.md](CONTRIBUTING.md), сведения о безопасности — в [SECURITY.md](SECURITY.md).
 
 ### Лицензия
 
-Проект распространяется по лицензии [MIT](LICENSE). Она разрешает использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии проекта при сохранении уведомления об авторских правах и текста лицензии. Условия и отказ от гарантий приведены полностью в файле `LICENSE`.
+Проект распространяется по лицензии [MIT](LICENSE). Она разрешает использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии проекта при сохранении уведомления об авторских правах и текста лицензии. Полные условия и отказ от гарантий приведены в файле `LICENSE`.
 
 ---
 
 ## English
 
-**Voprosimus** is a browser-based quiz game for solo play, matches against a configurable bot, two-player local duels, and peer-to-peer online matches.
+### About
+
+**Voprosimus** is a bilingual browser-based quiz game. Players answer questions and complete tasks across multiple knowledge areas. The game supports solo play, matches against a configurable bot, two-player duels on one device, and direct peer-to-peer online matches.
+
+The project is built with HTML, CSS, and JavaScript. It does not require third-party npm packages, a build tool, or a mandatory backend server.
+
+### Game modes
+
+- **Solo:** one player plays independently.
+- **Bot match:** play against a configurable computer opponent.
+- **Local duel:** two players share one device.
+- **Online duel:** two players connect directly through WebRTC P2P.
+
+### Categories and question types
+
+The game includes 10 knowledge categories: Astronomy, Biology, Geography, History, Computer Science, Mathematics, Physics, Chemistry, Literature, and Logic.
+
+The question bank contains **2,780 questions and tasks**, including standard questions, multiple-answer tasks, sequence tasks, and mathematical challenges. Additional mechanics include special rounds, secret assignments, abilities, risk mechanics, match series, and a personal time-bank mode.
 
 ### Features
 
-- Solo mode, same-device two-player duels, and configurable bot matches.
-- WebRTC P2P multiplayer with manual offer/answer exchange; no game server or signaling server is included.
-- 10 knowledge categories and **2,780 questions/tasks**, including standard, multiple-answer, and sequence-based rounds.
-- Russian and English UI, themes, audio, remappable keyboard controls, and match analytics.
-- Configurable timers, match formats, round mechanics, presets, and per-mode local profiles.
+- Russian and English interface and game content.
+- Multiple visual themes and audio settings.
+- Remappable keyboard controls.
+- Configurable rules, timers, difficulty, and match formats.
+- Browser-based storage for settings and separate local profiles.
+- Current-match statistics and match analytics.
+- Automated checks for game logic, data, localization, and key interface scenarios.
 
 ### Run locally
 
-Requires a modern browser. With Node.js 22 or newer:
+A modern browser is required. The included development server requires **Node.js 22 or newer**.
 
 ```bash
 npm start
 ```
 
-Open `http://127.0.0.1:4173/` and press `Ctrl+C` to stop the server. Alternatively, use `python -m http.server 8000` or run `start-game-windows.bat` on Windows with Python 3 installed.
+Open `http://127.0.0.1:4173/` in your browser. Press `Ctrl+C` in the terminal to stop the server.
 
-### Publish to GitHub
-
-Create an empty GitHub repository, extract the archive, and run these commands from the project directory (replace the remote URL with your repository):
+Alternatively, with Python 3 installed:
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
+python -m http.server 8000
 ```
 
-Optionally enable GitHub Pages in the repository settings to host the static game. No build step is needed.
+Then open `http://127.0.0.1:8000/`. On Windows, `start-game-windows.bat` can also be used; it relies on the Python Launcher (`py -3`), starts a local server, and opens the game in a browser.
 
-### Tests
+### Development and tests
 
-No npm packages are required. Run `npm test` for the full regression suite, `npm run check:syntax` for JavaScript syntax checks, or `npm run check` for both.
+No third-party npm dependencies are required. Available commands:
 
-### Networking and privacy
+| Command | Purpose |
+|---|---|
+| `npm start` | Start the local HTTP server |
+| `npm test` | Run the automated test suite |
+| `npm run check:syntax` | Check JavaScript syntax |
+| `npm run check` | Check syntax and run all tests |
 
-The online mode uses direct WebRTC DataChannel connections and manual SDP exchange. A public Google STUN server is configured; no TURN or signaling service is bundled. NAT/firewall rules may prevent direct connectivity. A peer-to-peer connection may expose your public IP address to the other participant. Share connection data only with trusted players, and never commit SDP data or temporary TURN credentials.
+Tests are located in `tests/`. Add regression checks as `tests/validate-<feature>.js`; the test runner discovers matching files automatically.
 
-### Contributing and license
+GitHub Actions runs `npm run check` on pushes, pull requests, and manual dispatches. CI uses Node.js 22, 24, and 26.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). This project is distributed under the [MIT License](LICENSE), which permits use, copying, modification, distribution, sublicensing, and sale of copies, provided that the copyright and license notices are retained. The complete terms and warranty disclaimer are included in `LICENSE`.
+### Networking: architecture and limitations
+
+Online matches use **WebRTC DataChannel** for direct data transfer between two browsers. Players manually exchange an SDP offer and answer to establish the connection.
+
+The project includes the public Google STUN server. It does not include its own signaling server or a TURN server. A TURN server can be supplied through `window.VOPROSIMUS_TURN_SERVERS` before `js/network.js` loads. For public deployments, use short-lived credentials issued by a backend service.
+
+Known limitations:
+
+- A direct P2P connection may fail because of NAT, firewall, or network restrictions.
+- Without a TURN relay, connection availability depends on both players' networks.
+- WebRTC P2P may expose your **public IP address** to the other participant. Connect only to people you trust.
+- After a final connection failure or channel closure, players may need to create a new invitation and exchange connection data again.
+- There is no built-in matchmaking service or centralized room directory.
+
+Do not publish SDP offers/answers or temporary TURN credentials. Never commit permanent secrets to a public repository.
+
+### Data storage and other limitations
+
+- Settings and separate local profiles are stored in the browser's `localStorage`. They are not synchronized across devices or browsers, and clearing site data may remove them.
+- Match statistics and open-session statistics are held in application memory. Session statistics persist between matches while the page remains open, but are reset when the page is reloaded.
+- The project does not include user accounts, cloud saves, a centralized database, or a server-side leaderboard.
+- Game logic runs on the client. There is no authoritative game server that independently verifies online match results, so this version should not be considered a server-protected competitive platform with server-side anti-cheat.
+- The application uses regular JavaScript files loaded in a specific order by `index.html`. The order matters because scripts share global objects. Change it only after checking dependencies and running the test suite.
+- Automated tests run in Node.js. They do not replace manual testing in target browsers, on mobile devices, or across networks with different NAT/firewall configurations.
+
+Automated checks validate question-bank structure and localization. They do not replace editorial review of the factual accuracy, freshness, and clarity of every question.
+
+### Project structure
+
+```text
+.
+├── .github/                # GitHub Actions, issue and pull request templates
+├── assets/                 # favicon and local assets
+├── css/                    # application styles
+├── js/                     # game modules, data, and localization
+│   └── categories/         # category question banks
+├── tests/                  # automated checks
+├── tools/                  # local server and utility scripts
+├── index.html              # application entry point
+├── package.json            # project commands
+├── README.md               # documentation
+├── CONTRIBUTING.md         # contribution guidelines
+├── SECURITY.md             # security policy
+└── LICENSE                 # MIT license
+```
+
+### Contributing
+
+Bug reports and feature proposals can be submitted through GitHub Issues. Check for an existing report before opening a new one. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines and [SECURITY.md](SECURITY.md) for security reporting.
+
+### License
+
+This project is distributed under the [MIT License](LICENSE). The license permits use, copying, modification, merging, publication, distribution, sublicensing, and sale of copies, provided that the copyright notice and license text are retained. The complete terms and warranty disclaimer are included in `LICENSE`.
