@@ -1,0 +1,15 @@
+{
+  "name": "voprosimus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A bilingual browser quiz game for solo play, bot matches, local duels and peer-to-peer games.",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node tests/run-all.js",
+    "check:syntax": "node tools/check-syntax.js",
+    "check": "npm run check:syntax && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,44 @@
+/* Проверки структуры и стандартных команд GitHub-репозитория. */
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
+const pkg = JSON.parse(read("package.json"));
+const readme = read("README.md");
+const ci = read(".github/workflows/ci.yml");
+const license = read("LICENSE");
+
+assert.equal(pkg.private, true, "The project should not be accidentally published to npm");
+assert.equal(pkg.engines.node, ">=22");
+assert.deepEqual(Object.keys(pkg.scripts).sort(), ["check", "check:syntax", "start", "test"].sort());
+assert.match(pkg.scripts.start, /tools\/serve\.js/);
+assert.match(pkg.scripts.test, /tests\/run-all\.js/);
+assert.match(pkg.scripts["check:syntax"], /tools\/check-syntax\.js/);
+assert.match(ci, /actions\/checkout@v7/);
+assert.match(ci, /actions\/setup-node@v7/);
+assert.match(ci, /persist-credentials: false/);
+assert.match(ci, /npm run check/);
+assert.match(ci, /node-version: \[22, 24, 26\]/);
+assert.doesNotMatch(readme, /docs\/itchio-deployment\.md|docs\/architecture\.md/);
+assert.ok(!fs.existsSync(path.join(root, "docs")), "Release archive should not contain internal audit/deployment documents");
+assert.ok(!fs.existsSync(path.join(root, "AUDIT_FIXES.md")));
+assert.ok(!fs.existsSync(path.join(root, "ITCH_IO_DEPLOY.md")));
+assert.match(readme, /CONTRIBUTING\.md/);
+assert.match(readme, /SECURITY\.md/);
+assert.match(readme, /\[MIT License\]\(LICENSE\)|\[лицензии MIT\]\(LICENSE\)/i);
+assert.match(license, /^MIT License/m);
+assert.match(license, /Permission is hereby granted, free of charge/);
+assert.match(license, /THE SOFTWARE IS PROVIDED "AS IS"/);
+assert.ok(fs.existsSync(path.join(root, "start-game-windows.bat")));
+assert.ok(fs.existsSync(path.join(root, "tools", "open_game_after_server.py")));
+assert.ok(!fs.existsSync(path.join(root, "START_GAME_EN.bat")));
+assert.ok(!fs.existsSync(path.join(root, "START_GAME_RU.bat")));
+assert.ok(fs.existsSync(path.join(root, ".gitignore")));
+assert.ok(fs.existsSync(path.join(root, ".gitattributes")));
+assert.ok(fs.existsSync(path.join(root, ".editorconfig")));
+assert.ok(fs.existsSync(path.join(root, ".github", "ISSUE_TEMPLATE", "bug_report.yml")));
+assert.ok(fs.existsSync(path.join(root, ".github", "ISSUE_TEMPLATE", "feature_request.yml")));
+
+console.log("Repository setup: package scripts, clean release layout, CI, templates and launcher paths are valid.");

@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark-knowledge">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Вопросимус — интеллектуальная викторина: одиночная игра, дуэль двух игроков, бот, 10 категорий знаний и несколько типов вопросов.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Вопросимус — интеллектуальная дуэль и викторина">
+  <meta property="og:description" content="Проверьте знания в одиночку, с ботом или в дуэли с другом. 10 категорий и 2 780 вопросов и заданий.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Вопросимус — интеллектуальная дуэль для двух игроков</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
+    <header class="top-bar">
+      <div class="brand-group" data-nav-screen="screen-menu" title="Вернуться в главное меню">
+        <div class="brand-logo">В?</div>
+        <div>
+          <div class="brand-title">ВОПРОСИМУС</div>
+          <div class="brand-subtitle" data-duo-text="Интеллектуальная дуэль для двух игроков" data-solo-text="Одиночная интеллектуальная игра">Интеллектуальная дуэль для двух игроков</div>
+        </div>
+      </div>
+      <div id="round-hotkeys-hint" class="round-hotkeys-hint top-bar-hotkeys-hint" aria-label="Горячие клавиши паузы" hidden><span data-global-hotkey="pause">F9</span> · пауза &nbsp; <span data-global-hotkey="resume">F10</span> · продолжить</div>
+      <div class="top-actions">
+        <button type="button" id="btn-top-abort" class="btn btn-sm btn-danger" style="display:none;">Завершить матч</button>
+      </div>
+    </header>
+    <div id="network-live-status" class="network-live-status" role="status" aria-live="assertive" hidden></div>
+
+
+    <!-- ==================================================================
+         1. ЭКРАН ГЛАВНОГО МЕНЮ (screen-menu)
+         ================================================================== -->
+    <section id="screen-menu" class="screen active" aria-label="Главное меню">
+      <div class="menu-container">
+        <div class="hero-card">
+          <h1 class="hero-title">ВОПРОСИМУС</h1>
+          <p class="hero-desc">
+            Интеллектуальная игра для одного или двух игроков. Проверьте знания и реакцию.
+          </p>
+
+          <div class="menu-buttons">
+            <button type="button" id="btn-open-network" class="btn btn-primary btn-lg menu-action-button">Играть онлайн</button>
+            <button type="button" class="btn btn-primary btn-lg menu-action-button" data-nav-screen="screen-setup" data-game-mode="duo">Играть</button>
+            <button type="button" class="btn btn-primary btn-lg menu-action-button" data-nav-screen="screen-setup" data-game-mode="bot">Играть с ботом</button>
+            <button type="button" class="btn btn-primary btn-lg menu-action-button" data-nav-screen="screen-setup" data-game-mode="solo">Играть в одиночку</button>
+            <button type="button" class="btn btn-lg menu-action-button" data-nav-screen="screen-settings">Настройки</button>
+            <button type="button" class="btn btn-lg menu-action-button" data-nav-screen="screen-info">Правила игры</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         2. ЭКРАН НАСТРОЙКИ МАТЧА (screen-setup)
+         ================================================================== -->
+    <!-- Экран ручного P2P-подключения: приглашение/ответ передаются между игроками вручную. -->
+    <section id="screen-network" class="screen" aria-label="Игра по сети">
+      <div class="panel-card network-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Игра по сети</h2>
+          <button type="button" class="btn btn-sm" data-nav-screen="screen-menu">← Назад в меню</button>
+        </div>
+
+        <div class="network-intro">
+          <h3>Подключение к другу без игрового сервера</h3>
+          <p>Создатель комнаты отправляет приглашение. Второй игрок вставляет его сюда, получает ответ и отправляет его создателю. После подтверждения браузеры соединяются напрямую.</p>
+          <ol class="network-steps">
+            <li>Создатель нажимает «Создать игру», выбирает свою сторону и отправляет приглашение.</li>
+            <li>Второй игрок вставляет приглашение, нажимает «Подключиться к другу» и отправляет создателю сформированный ответ.</li>
+            <li>Создатель вставляет ответ в настройки матча и нажимает «Подтвердить подключение».</li>
+          </ol>
+          <p class="network-security-note">Собственный игровой сервер, сервер сигнализации и TURN не используются; для установления прямого соединения применяется публичный STUN Google. Если NAT или firewall одной из сетей блокирует P2P, подключение может не состояться. В онлайне порог одновременного ответа адаптируется к задержке связи (10–150 мс); локальный режим сохраняет 10 мс.</p>
+          <p class="network-security-note"><strong>Приватность:</strong> прямое WebRTC-соединение может раскрыть вашему собеседнику публичный IP-адрес. Подключайтесь только к человеку, которому доверяете, и не пересылайте приглашение незнакомым людям.</p>
+        </div>
+
+        <div class="network-field-group">
+          <label class="form-label" for="network-offer-input">Приглашение от создателя комнаты</label>
+          <textarea id="network-offer-input" class="network-code-field" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Вставьте сюда полный текст приглашения, полученный от друга"></textarea>
+          <div class="network-actions">
+            <button type="button" id="btn-network-join" class="btn btn-primary">Подключиться к другу</button>
+            <button type="button" id="btn-network-create" class="btn">Создать игру</button>
+          </div>
+          <div id="network-join-status" class="network-status" role="status" aria-live="polite">Чтобы пригласить друга, создайте игру. Чтобы присоединиться — вставьте приглашение.</div>
+        </div>
+
+        <div id="network-answer-section" class="network-field-group" hidden>
+          <label class="form-label" for="network-answer-output">Ваш ответ для создателя комнаты</label>
+          <textarea id="network-answer-output" class="network-code-field" rows="5" readonly spellcheck="false"></textarea>
+          <button type="button" id="btn-copy-network-answer" class="btn">Скопировать ответ</button>
+          <p class="form-sublabel">Отправьте этот текст создателю. Подключение завершится, когда он вставит ответ в свою комнату.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-setup" class="screen" aria-label="Настройка матча" data-duo-aria-label="Настройка матча" data-solo-aria-label="Настройка одиночной игры">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" id="setup-title" data-duo-text="Настройка матча" data-solo-text="Настройка одиночной игры">Настройка матча</h2>
+          <button type="button" class="btn btn-sm" data-nav-screen="screen-menu">← Назад в меню</button>
+        </div>
+        <div class="match-launch-row">
+          <button type="button" id="btn-launch-match" class="btn btn-primary btn-lg">
+            Начать Дуэль →
+          </button>
+        </div>
+        <div id="network-host-panel" class="network-setup-panel" hidden aria-label="Настройка сетевой комнаты">
+          <div class="network-setup-heading">
+            <strong>Сетевая комната · приглашение</strong>
+            <span id="network-host-status" class="network-status" role="status" aria-live="polite">Создаём приглашение…</span>
+          </div>
+          <div class="network-side-picker">
+            <span class="form-label">Какой стороной будете играть вы?</span>
+            <label class="network-side-option"><input type="radio" name="network-host-side" value="1" checked> Левый игрок</label>
+            <label class="network-side-option"><input type="radio" name="network-host-side" value="2"> Правый игрок</label>
+          </div>
+          <p class="form-sublabel">Подключившийся игрок автоматически получит противоположную сторону. Изменение стороны не требует пересоздания приглашения.</p>
+          <label class="form-label" for="network-host-offer">Приглашение для второго игрока</label>
+          <textarea id="network-host-offer" class="network-code-field" rows="5" readonly spellcheck="false"></textarea>
+          <button type="button" id="btn-copy-network-offer" class="btn">Скопировать приглашение</button>
+          <div class="network-field-group">
+            <label class="form-label" for="network-host-answer">Ответ второго игрока</label>
+            <textarea id="network-host-answer" class="network-code-field" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Вставьте сюда ответ, который прислал подключающийся игрок"></textarea>
+            <button type="button" id="btn-network-accept-answer" class="btn btn-primary">Подтвердить подключение</button>
+          </div>
+          <p class="network-hint">Игра запускается только после установления соединения. Настройки темы, громкости и звуковых эффектов остаются индивидуальными на каждом компьютере.</p>
+        </div>
+
+        <div class="bot-settings-panel" id="bot-settings-panel" hidden aria-label="Настройки компьютера">
+          <div class="bot-settings-heading">
+            <div>
+              <h3>Настройки компьютера</h3>
+              <p>Профиль компьютера действует только в режиме «Играть с ботом».</p>
+            </div>
+          </div>
+          <div class="bot-settings-grid">
+            <label class="bot-setting-field" for="bot-strength">
+              <span>Сила бота</span>
+              <select id="bot-strength" data-bot-setting="strength">
+                <option value="easy">Лёгкая</option><option value="medium" selected>Средняя</option><option value="high">Высокая</option>
+              </select>
+              <small>Влияет на вероятность верных решений, но не на скорость и не на склонность рисковать.</small>
+            </label>
+            <label class="bot-setting-field" for="bot-speed">
+              <span>Скорость бота</span>
+              <select id="bot-speed" data-bot-setting="speed">
+                <option value="slow">Медленная</option><option value="medium" selected>Средняя</option><option value="fast">Быстрая</option>
+              </select>
+              <small>Задаёт время размышления и интервалы между действиями.</small>
+            </label>
+            <label class="bot-setting-field" for="bot-confidence">
+              <span>Уверенность бота</span>
+              <select id="bot-confidence" data-bot-setting="confidence">
+                <option value="low">Неуверенный</option><option value="balanced" selected>Сбалансированный</option><option value="high">Уверенный</option>
+              </select>
+              <small>Влияет на отказ, право на риск и готовность отвечать при сомнении.</small>
+            </label>
+          </div>
+          <div class="bot-visibility-settings">
+            <h4>Видимость действий бота</h4>
+            <label><input type="checkbox" data-bot-setting="hideAbilityUsage"> Скрывать использование способностей</label>
+            <label><input type="checkbox" data-bot-setting="hidePrediction"> Скрывать выбор скрытого прогноза</label>
+            <label><input type="checkbox" data-bot-setting="hideTopicSelection"> Скрывать выбор области знаний и сложности</label>
+            <label><input type="checkbox" data-bot-setting="hideSecretAssignment"> Скрывать выбор секретного задания</label>
+          </div>
+        </div>
+
+        <div class="settings-preset-panel" role="group" aria-label="Пресет настроек матча"><strong>Пресет настроек</strong><div class="settings-preset-options"><button type="button" class="chip-btn" data-settings-preset="random" aria-pressed="false">Случайный</button><button type="button" class="chip-btn" data-settings-preset="normal" aria-pressed="false">Обычный</button><button type="button" class="chip-btn" data-settings-preset="custom" aria-pressed="true">Свой</button><button type="button" class="chip-btn" data-settings-preset="solo-custom" aria-pressed="false" hidden>Свой (соло)</button><button type="button" class="chip-btn" data-settings-preset="bot-custom" aria-pressed="false" hidden>Свой (с ботом)</button><button type="button" class="chip-btn" data-settings-preset="online-custom" aria-pressed="false" hidden>Свой (онлайн)</button></div><p id="settings-preset-description" aria-live="polite">Свой профиль: параметры матча настраиваются вручную.</p></div>
+
+
+
+
+
+        <div class="series-setup-panel" role="group" aria-label="Формат состязания">
+          <div class="series-setup-heading">
+            <div>
+              <label class="form-label">Формат игры</label>
+            </div>
+          </div>
+          <div class="series-mode-options" role="group" aria-label="Выбор формата состязания">
+            <button type="button" class="chip-btn active" data-competition-mode="single" aria-pressed="true">Одна игра</button>
+            <button type="button" class="chip-btn" data-competition-mode="series" aria-pressed="false">Серия игр</button>
+          </div>
+          <div id="series-count-row" class="series-count-row" hidden>
+            <label class="form-label" for="input-series-games">Количество игр в серии</label>
+            <div class="number-stepper">
+              <input type="text" id="input-series-games" class="input-number stepper-input" value="3" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" role="spinbutton" aria-label="Количество игр в серии" aria-valuemin="2" aria-valuemax="20" aria-valuenow="3">
+              <div class="number-stepper-arrows">
+                <button type="button" data-step-input="input-series-games" data-step="1" aria-label="Увеличить количество игр в серии">▲</button>
+                <button type="button" data-step-input="input-series-games" data-step="-1" aria-label="Уменьшить количество игр в серии">▼</button>
+              </div>
+            </div>
+            <span class="range-hint">Допустимо: 2–20 игр</span>
+          </div>
+          <label id="series-auto-continue-row" class="series-auto-continue" for="chk-series-auto-continue" hidden>
+            <input type="checkbox" id="chk-series-auto-continue">
+            <span>Не открывать настройки между играми — перейти к экрану запуска следующей игры</span>
+          </label>
+        </div>
+
+        <section class="match-setup-controls" aria-label="Продолжительность матча">
+          <div class="form-group match-duration-mode-group">
+            <label class="form-label">Продолжительность матча</label>
+            <div class="duration-config-row">
+              <div class="duration-mode-options" role="group" aria-label="Режим продолжительности матча">
+                <button type="button" class="chip-btn" data-duration-mode="rounds" aria-pressed="false">По количеству раундов</button>
+                <button type="button" class="chip-btn" data-duration-mode="score" aria-pressed="false">До определённого количества очков</button>
+                <button type="button" class="chip-btn" data-duration-mode="time" aria-pressed="false">До окончания времени</button>
+              </div>
+              <div class="duration-value-control" id="rounds-settings-group" hidden>
+                <div class="number-stepper">
+                  <input type="text" id="input-custom-rounds" class="input-number stepper-input" value="10" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" role="spinbutton" aria-label="Количество раундов" aria-valuemin="1" aria-valuemax="999" aria-valuenow="10">
+                  <div class="number-stepper-arrows">
+                    <button type="button" data-step-input="input-custom-rounds" data-step="1" aria-label="Увеличить количество раундов">▲</button>
+                    <button type="button" data-step-input="input-custom-rounds" data-step="-1" aria-label="Уменьшить количество раундов">▼</button>
+                  </div>
+                </div>
+                <span class="range-hint">1–999 всего раундов, включая контрольные вопросы</span>
+              </div>
+              <div class="duration-value-control" id="target-score-settings-group" hidden>
+                <div class="number-stepper">
+                  <input type="text" id="input-target-score" class="input-number stepper-input" value="20" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" role="spinbutton" aria-label="Количество очков для завершения матча" aria-valuemin="1" aria-valuemax="999" aria-valuenow="20">
+                  <div class="number-stepper-arrows">
+                    <button type="button" data-step-input="input-target-score" data-step="1" aria-label="Увеличить целевое количество очков">▲</button>
+                    <button type="button" data-step-input="input-target-score" data-step="-1" aria-label="Уменьшить целевое количество очков">▼</button>
+                  </div>
+                </div>
+                <span class="range-hint">Допустимо: 1–999</span>
+              </div>
+              <div class="time-limit-settings-group" id="time-limit-settings-group" hidden>
+                <div class="time-limit-mode-row">
+                  <span class="special-setting-title" data-duo-text="Начальный запас времени каждого игрока" data-solo-text="Ваш начальный запас времени">Начальный запас времени каждого игрока</span>
+                  <div class="setting-mode-buttons" role="group" aria-label="Режим времени на игрока" data-duo-aria-label="Режим времени на игрока" data-solo-aria-label="Режим вашего запаса времени">
+                    <button type="button" class="chip-btn" data-time-limit-mode="fixed" aria-pressed="true">Фиксированное</button>
+                    <button type="button" class="chip-btn" data-time-limit-mode="random" aria-pressed="false">Случайное</button>
+                  </div>
+                </div>
+                <div id="time-limit-fixed-row" class="special-setting-value-row">
+                  <span data-duo-text="Время на каждого игрока" data-solo-text="Ваш запас времени">Время на каждого игрока</span>
+                  <div class="number-stepper">
+                    <input type="text" id="input-time-limit-fixed" class="input-number stepper-input" value="90" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" role="spinbutton" aria-label="Фиксированное время на игрока в секундах" data-duo-aria-label="Фиксированное время на игрока в секундах" data-solo-aria-label="Фиксированный запас времени игрока в секундах" aria-valuemin="1" aria-valuemax="3600" aria-valuenow="90">
+                    <div class="number-stepper-arrows">
+                      <button type="button" data-step-input="input-time-limit-fixed" data-step="1" aria-label="Увеличить время на игрока" data-duo-aria-label="Увеличить время на игрока" data-solo-aria-label="Увеличить запас времени">▲</button>
+                      <button type="button" data-step-input="input-time-limit-fixed" data-step="-1" aria-label="Уменьшить время на игрока" data-duo-aria-label="Уменьшить время на игрока" data-solo-aria-label="Уменьшить запас времени">▼</button>
+                    </div>
+                  </div>
+                  <span>секунд</span>
+                </div>
+                <div id="time-limit-random-row" class="special-setting-value-row" hidden>
+                  <span>Случайное время от</span>
+                  <div class="number-stepper">
+                    <input type="text" id="input-time-limit-min" class="input-number stepper-input" value="60" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" role="spinbutton" aria-label="Минимальное случайное время на игрока" data-duo-aria-label="Минимальное случайное время на игрока" data-solo-aria-label="Минимальный случайный запас времени игрока" aria-valuemin="1" aria-valuemax="3600" aria-valuenow="60">
+                    <div class="number-stepper-arrows">
+                      <button type="button" data-step-input="input-time-limit-min" data-step="1" aria-label="Увеличить минимальное время">▲</button>
+                      <button type="button" data-step-input="input-time-limit-min" data-step="-1" aria-label="Уменьшить минимальное время">▼</button>
+                    </div>
+                  </div>
+                  <span>до</span>
+                  <div class="number-stepper">
+                    <input type="text" id="input-time-limit-max" class="input-number stepper-input" value="120" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" role="spinbutton" aria-label="Максимальное случайное время на игрока" data-duo-aria-label="Максимальное случайное время на игрока" data-solo-aria-label="Максимальный случайный запас времени игрока" aria-valuemin="1" aria-valuemax="3600" aria-valuenow="120">
+                    <div class="number-stepper-arrows">
+                      <button type="button" data-step-input="input-time-limit-max" data-step="1" aria-label="Увеличить максимальное время">▲</button>
+                      <button type="button" data-step-input="input-time-limit-max" data-step="-1" aria-label="Уменьшить максимальное время">▼</button>
+                    </div>
+                  </div>
+                  <span>секунд</span>
+                </div>
+                <div class="time-limit-conversion-row">
+                  <label for="input-time-bank-seconds-per-point">Перевод оставшегося времени в очки</label>
+                  <div class="number-stepper">
+                    <input type="text" id="input-time-bank-seconds-per-point" class="input-number stepper-input" value="5" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" role="spinbutton" aria-label="Количество секунд за одно очко преимущества" aria-valuemin="1" aria-valuemax="600" aria-valuenow="5">
+                    <div class="number-stepper-arrows">
+                      <button type="button" data-step-input="input-time-bank-seconds-per-point" data-step="1" aria-label="Увеличить количество секунд за очко">▲</button>
+                      <button type="button" data-step-input="input-time-bank-seconds-per-point" data-step="-1" aria-label="Уменьшить количество секунд за очко">▼</button>
+                    </div>
+                  </div>
+                  <span>секунд = 1 очко</span>
+                </div>
+                <span class="range-hint" data-duo-text="Время на игрока: 1–3600 с · перевод в очки: 1–600 с." data-solo-text="Ваш запас времени: 1–3600 с · перевод остатка в очки: 1–600 с.">Время на игрока: 1–3600 с · перевод в очки: 1–600 с.</span>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <label class="opponent-selection-setting duo-only-setting" for="chk-hide-opponent-selection">
+          <input type="checkbox" id="chk-hide-opponent-selection">
+          <span>
+            <strong>Скрывать выбор соперника до завершения раунда</strong>
+            <small>В дуо скрываются обе подсветки выбора; с ботом — только выбор компьютера.</small>
+          </span>
+        </label>
+        <section class="streak-settings-panel" aria-label="Настройки серий ответов">
+          <div class="streak-settings-heading">
+            <div>
+              <h3>Серии ответов</h3>
+              <p>Настройте отслеживание серий.</p>
+            </div>
+          </div>
+          <div class="streak-settings-options">
+            <label class="streak-setting-option" for="chk-win-streak-enabled">
+              <input type="checkbox" id="chk-win-streak-enabled" checked>
+              <span><strong>Серия побед</strong><small>Бонусы за серию правильных ответов.</small></span>
+            </label>
+            <label class="streak-setting-option" for="chk-loss-streak-enabled">
+              <input type="checkbox" id="chk-loss-streak-enabled" checked>
+              <span><strong>Серия поражений</strong><small>Отображение серии неправильных ответов.</small></span>
+            </label>
+            <div class="streak-chance-row">
+              <strong>Шанс серии побед</strong>
+              <span>от <input type="text" id="input-win-streak-chance-min" class="input-number compact-number-input" value="100" inputmode="numeric" maxlength="3" data-setting-number="winStreakRandomChanceMinPercent" aria-label="Минимальный шанс серии побед"> до <input type="text" id="input-win-streak-chance-max" class="input-number compact-number-input" value="100" inputmode="numeric" maxlength="3" data-setting-number="winStreakRandomChanceMaxPercent" aria-label="Максимальный шанс серии побед"> %</span>
+            </div>
+            <div class="streak-chance-row">
+              <strong>Шанс серии поражений</strong>
+              <span>от <input type="text" id="input-loss-streak-chance-min" class="input-number compact-number-input" value="100" inputmode="numeric" maxlength="3" data-setting-number="lossStreakRandomChanceMinPercent" aria-label="Минимальный шанс серии поражений"> до <input type="text" id="input-loss-streak-chance-max" class="input-number compact-number-input" value="100" inputmode="numeric" maxlength="3" data-setting-number="lossStreakRandomChanceMaxPercent" aria-label="Максимальный шанс серии поражений"> %</span>
+            </div>
+            <p class="setting-range-hint streak-chance-hint">Допустимый шанс: 0–100%.</p>
+          </div>
+        </section>
+
+        <!-- Универсальный выбор категорий вопросов -->
+        <div class="form-group category-selection" style="margin-top:8px;">
+          <div class="category-selection-heading">
+            <div>
+              <label class="form-label" style="margin-bottom:2px;">Области знаний</label>
+              <span class="form-sublabel" style="margin-bottom:0;"></span>
+            </div>
+            <div class="category-actions">
+              <button type="button" id="btn-select-all-categories" class="btn btn-sm">Выбрать все</button>
+              <button type="button" id="btn-clear-all-categories" class="btn btn-sm">Снять все</button>
+            </div>
+          </div>
+          <div id="category-selector-grid" class="categories-grid" aria-label="Выбор категорий"></div>
+          <div class="difficulty-selector-wrap">
+            <label class="form-label">Сложность вопросов</label>
+            <div id="difficulty-selector" class="difficulty-selector" role="group" aria-label="Выбор уровней сложности">
+              <button type="button" class="difficulty-card is-easy" data-difficulty="easy" aria-pressed="true">
+                <span class="difficulty-color-swatch" aria-hidden="true"></span>
+                <span class="difficulty-card-name">Лёгкая</span>
+                <span class="difficulty-card-count" data-difficulty-count="easy">0 вопросов</span>
+              </button>
+              <button type="button" class="difficulty-card is-medium" data-difficulty="medium" aria-pressed="true">
+                <span class="difficulty-color-swatch" aria-hidden="true"></span>
+                <span class="difficulty-card-name">Средняя</span>
+                <span class="difficulty-card-count" data-difficulty-count="medium">0 вопросов</span>
+              </button>
+              <button type="button" class="difficulty-card is-hard" data-difficulty="hard" aria-pressed="true">
+                <span class="difficulty-color-swatch" aria-hidden="true"></span>
+                <span class="difficulty-card-name">Высокая</span>
+                <span class="difficulty-card-count" data-difficulty-count="hard">0 вопросов</span>
+              </button>
+              <button type="button" class="difficulty-card is-multiple" data-difficulty="multiple" aria-pressed="false">
+                <span class="difficulty-color-swatch" aria-hidden="true"></span>
+                <span class="difficulty-card-name">Множественная</span>
+                <span class="difficulty-card-count" data-difficulty-count="multiple">0 вопросов</span>
+              </button>
+              <button type="button" class="difficulty-card is-sequence" data-difficulty="sequence" aria-pressed="false">
+                <span class="difficulty-color-swatch" aria-hidden="true"></span>
+                <span class="difficulty-card-name">Последовательная</span>
+                <span class="difficulty-card-count" data-difficulty-count="sequence">0 вопросов</span>
+              </button>
+            </div>
+            <div class="difficulty-timer-settings" aria-label="Время на вопросы отдельных типов сложности">
+              <label class="difficulty-timer-setting" for="input-easy-duration">
+                <span>Время на лёгкий вопрос</span>
+                <span class="difficulty-timer-input-wrap">
+                  <input type="text" id="input-easy-duration" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="easyDurationSec" aria-label="Время на лёгкий вопрос в секундах">
+                  <span>1–180 сек.</span>
+                </span>
+              </label>
+              <label class="difficulty-timer-setting" for="input-medium-duration">
+                <span>Время на средний вопрос</span>
+                <span class="difficulty-timer-input-wrap">
+                  <input type="text" id="input-medium-duration" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mediumDurationSec" aria-label="Время на средний вопрос в секундах">
+                  <span>1–180 сек.</span>
+                </span>
+              </label>
+              <label class="difficulty-timer-setting" for="input-hard-duration">
+                <span>Время на сложный вопрос</span>
+                <span class="difficulty-timer-input-wrap">
+                  <input type="text" id="input-hard-duration" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="hardDurationSec" aria-label="Время на сложный вопрос в секундах">
+                  <span>1–180 сек.</span>
+                </span>
+              </label>
+              <label class="difficulty-timer-setting" for="input-multiple-duration">
+                <span>Время на множественный вопрос</span>
+                <span class="difficulty-timer-input-wrap">
+                  <input type="text" id="input-multiple-duration" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="multipleDurationSec" aria-label="Время на множественный вопрос в секундах">
+                  <span>1–180 сек.</span>
+                </span>
+              </label>
+              <label class="difficulty-timer-setting" for="input-sequence-duration">
+                <span>Время на последовательный вопрос</span>
+                <span class="difficulty-timer-input-wrap">
+                  <input type="text" id="input-sequence-duration" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="sequenceDurationSec" aria-label="Время на последовательный вопрос в секундах">
+                  <span>1–180 сек.</span>
+                </span>
+              </label>
+            </div>
+            <label class="auto-next-inline difficulty-auto-next" for="chk-auto-next-round">
+              <input type="checkbox" id="chk-auto-next-round">
+              <span>Автоматически запускать следующий раунд</span>
+            </label>
+            <div class="match-random-pools" aria-label="Случайный выбор областей и сложностей на матч">
+              <label class="topic-selection-check-option" for="chk-randomize-categories-on-match">
+                <input type="checkbox" id="chk-randomize-categories-on-match">
+                <span>Перед матчем случайно выбрать непустой набор областей знаний из отмеченных</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-randomize-difficulties-on-match">
+                <input type="checkbox" id="chk-randomize-difficulties-on-match">
+                <span>Перед матчем случайно выбрать непустой набор сложностей из отмеченных</span>
+              </label>
+            </div>
+            <div class="sequence-variant-options" role="group" aria-label="Количество ответов в последовательном вопросе">
+              <span class="sequence-variant-caption">Последовательная: количество ответов</span>
+              <div class="sequence-variant-checkboxes">
+                <label><input type="checkbox" data-sequence-variant="2" checked> 2</label>
+                <label><input type="checkbox" data-sequence-variant="3" checked> 3</label>
+                <label><input type="checkbox" data-sequence-variant="4" checked> 4</label>
+              </div>
+            </div>
+          </div>
+          <div class="category-selection-footer">
+            <div id="category-selection-summary" class="category-selection-summary">Загружаются категории…</div>
+          </div>
+          <div id="setup-warning-msg" style="display:none;margin-top:12px;padding:12px 16px;border-radius:8px;background:var(--status-wrong-bg);border:1px solid var(--status-wrong);color:var(--status-wrong);font-weight:600;" role="status"></div>
+        </div>
+
+        <!-- Настройки контрольных вопросов: частота и длительность задаются независимо. -->
+        <section class="special-settings-panel" aria-labelledby="special-settings-title">
+          <div class="special-settings-heading special-settings-heading-compact">
+            <h3 id="special-settings-title">Контрольные вопросы</h3>
+            <label class="special-toggle-label" for="chk-special-enabled">
+              <input type="checkbox" id="chk-special-enabled">
+              <span>Включить</span>
+            </label>
+          </div>
+          <div id="special-settings-options" class="special-settings-options" aria-disabled="true">
+            <div class="special-setting-group">
+              <span class="special-setting-title">Частота появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим частоты контрольных вопросов">
+                <button type="button" class="chip-btn" data-setting-mode-group="specialFrequencyMode" data-setting-mode="fixed" aria-pressed="false">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="specialFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="special-frequency-fixed-row" class="special-setting-value-row" hidden>
+                <label for="input-special-fixed-interval">Каждые</label>
+                <input type="text" id="input-special-fixed-interval" class="input-number compact-number-input" value="5" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialFixedInterval" aria-label="Интервал контрольных вопросов в обычных раундах">
+                <span>раундов матча</span>
+              </div>
+              <div id="special-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-special-chance-min" class="input-number compact-number-input" value="14" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialRandomChanceMinPercent" aria-label="Минимальный шанс контрольного вопроса">
+                <span>до</span>
+                <input type="text" id="input-special-chance-max" class="input-number compact-number-input" value="34" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialRandomChanceMaxPercent" aria-label="Максимальный шанс контрольного вопроса">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Интервал: 1–999 раундов · шанс: 0–100%.</span>
+            </div>
+            <div class="special-setting-group">
+              <span class="special-setting-title">Время на ответ</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим времени контрольного вопроса">
+                <button type="button" class="chip-btn" data-setting-mode-group="specialTimeMode" data-setting-mode="fixed" aria-pressed="false">Фиксированное</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="specialTimeMode" data-setting-mode="random" aria-pressed="false">Случайное</button>
+              </div>
+              <div id="special-time-fixed-row" class="special-setting-value-row" hidden>
+                <label for="input-special-fixed-time">Секунд</label>
+                <input type="text" id="input-special-fixed-time" class="input-number compact-number-input" value="20" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialFixedDurationSec" aria-label="Время на контрольный вопрос в секундах">
+              </div>
+              <div id="special-time-random-row" class="special-setting-value-row" hidden>
+                <span>От</span>
+                <input type="text" id="input-special-time-min" class="input-number compact-number-input" value="15" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialTimeMinSec" aria-label="Минимальное время контрольного вопроса">
+                <span>до</span>
+                <input type="text" id="input-special-time-max" class="input-number compact-number-input" value="30" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="specialTimeMaxSec" aria-label="Максимальное время контрольного вопроса">
+                <span>секунд</span>
+              </div>
+              <span class="setting-range-hint">Время: 1–180 секунд</span>
+            </div>
+            <div class="special-setting-group">
+              <span class="special-setting-title">Допустимые сложности контрольных вопросов</span>
+              <div class="special-difficulty-checkboxes" role="group" aria-label="Сложность контрольных вопросов">
+                <label><input type="checkbox" data-special-difficulty="easy"> Лёгкая</label>
+                <label><input type="checkbox" data-special-difficulty="medium"> Средняя</label>
+                <label><input type="checkbox" data-special-difficulty="hard" checked> Высокая</label>
+                <label><input type="checkbox" data-special-difficulty="multiple"> Множественная</label>
+                <label><input type="checkbox" data-special-difficulty="sequence"> Последовательная</label>
+              </div>
+            </div>
+            <div class="special-category-source-settings">
+              <label class="special-category-source-option" for="chk-special-match-categories">
+                <input type="checkbox" id="chk-special-match-categories" checked>
+                <span>Использовать те же области знаний, что выбраны для обычной игры</span>
+              </label>
+              <div id="special-category-customizer" class="special-category-customizer" hidden>
+                <div class="special-category-customizer-heading">
+                  <span class="special-setting-title">Отдельный набор областей знаний для контрольных вопросов</span>
+                  <div class="special-category-quick-actions">
+                    <button type="button" class="chip-btn" id="btn-select-all-special-categories">Все</button>
+                    <button type="button" class="chip-btn" id="btn-clear-all-special-categories">Снять все</button>
+                  </div>
+                </div>
+                <div id="special-category-selector-grid" class="special-category-selector-grid" aria-label="Категории контрольных вопросов"></div>
+                </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- Независимая механика математических раундов: не входит в список сложностей и областей знаний. -->
+        <section class="risk-settings-panel math-settings-panel" aria-labelledby="math-settings-title">
+          <div class="risk-settings-heading risk-settings-heading-compact">
+            <h3 id="math-settings-title">Математические раунды</h3>
+            <label class="risk-toggle-label" for="chk-math-questions-enabled">
+              <input type="checkbox" id="chk-math-questions-enabled">
+              <span>Включить</span>
+            </label>
+          </div>
+          <div id="math-settings-options" class="special-settings-options risk-settings-options" aria-disabled="true">
+            <div class="special-setting-group">
+              <span class="special-setting-title">Частота появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим частоты математических раундов">
+                <button type="button" class="chip-btn" data-setting-mode-group="mathFrequencyMode" data-setting-mode="fixed" aria-pressed="false">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="mathFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="math-frequency-fixed-row" class="special-setting-value-row" hidden>
+                <label for="input-math-fixed-interval">Каждые</label>
+                <input type="text" id="input-math-fixed-interval" class="input-number compact-number-input" value="4" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mathFixedInterval" aria-label="Фиксированный интервал математических раундов">
+                <span>раундов матча</span>
+              </div>
+              <div id="math-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-math-chance-min" class="input-number compact-number-input" value="14" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mathRandomChanceMinPercent" aria-label="Минимальный шанс математического раунда">
+                <span>до</span>
+                <input type="text" id="input-math-chance-max" class="input-number compact-number-input" value="34" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mathRandomChanceMaxPercent" aria-label="Максимальный шанс математического раунда">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Интервал: 1–999 раундов · шанс: 0–100%.</span>
+            </div>
+            <div class="special-setting-group">
+              <span class="special-setting-title">Тип математических заданий</span>
+              <div class="special-difficulty-checkboxes math-type-checkboxes" role="group" aria-label="Тип математических заданий">
+                <label><input type="checkbox" data-math-type="examples" checked> Примеры</label>
+                <label><input type="checkbox" data-math-type="equations" checked> Уравнения</label>
+              </div>
+              <span class="setting-range-hint"></span>
+            </div>
+            <div class="math-settings-level-grid">
+              <div class="special-setting-group math-level-group">
+                <span class="special-setting-title">Примеры · уровень сложности</span>
+                <select id="math-example-difficulty" aria-label="Сложность математических примеров" class="select-control" data-math-difficulty="examples">
+                  <option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="hard">Сложный</option>
+                </select>
+                <label class="special-setting-title" for="input-math-example-duration">Время на пример</label>
+                <div class="special-setting-value-row">
+                  <input type="text" id="input-math-example-duration" class="input-number compact-number-input" value="20" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mathExampleDurationSec" aria-label="Время на математический пример в секундах">
+                  <span>секунд (1–180)</span>
+                </div>
+              </div>
+              <div class="special-setting-group math-level-group">
+                <span class="special-setting-title">Уравнения · уровень сложности</span>
+                <select id="math-equation-difficulty" aria-label="Сложность математических уравнений" class="select-control" data-math-difficulty="equations">
+                  <option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="hard">Сложный</option>
+                </select>
+                <label class="special-setting-title" for="input-math-equation-duration">Время на уравнение</label>
+                <div class="special-setting-value-row">
+                  <input type="text" id="input-math-equation-duration" class="input-number compact-number-input" value="30" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="mathEquationDurationSec" aria-label="Время на математическое уравнение в секундах">
+                  <span>секунд (1–180)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Настройки механики «Право на риск». -->
+        <section class="risk-settings-panel" aria-labelledby="risk-settings-title">
+          <div class="risk-settings-heading risk-settings-heading-compact">
+            <h3 id="risk-settings-title">Право на риск</h3>
+            <label class="risk-toggle-label" for="chk-risk-enabled">
+              <input type="checkbox" id="chk-risk-enabled">
+              <span>Включить</span>
+            </label>
+          </div>
+          <div id="risk-settings-options" class="special-settings-options risk-settings-options" aria-disabled="true">
+            <div class="special-setting-group">
+              <span class="special-setting-title">Частота появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим частоты права на риск">
+                <button type="button" class="chip-btn" data-setting-mode-group="riskFrequencyMode" data-setting-mode="fixed" aria-pressed="false">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="riskFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="risk-frequency-fixed-row" class="special-setting-value-row" hidden>
+                <label for="input-risk-frequency">Каждый</label>
+                <input type="text" id="input-risk-frequency" class="input-number compact-number-input" value="1" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskFrequency" aria-label="Периодичность права на риск">
+                <span>обычный раунд</span>
+              </div>
+              <div id="risk-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-risk-chance-min" class="input-number compact-number-input" value="50" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskRandomChanceMinPercent" aria-label="Минимальный шанс появления права на риск">
+                <span>до</span>
+                <input type="text" id="input-risk-chance-max" class="input-number compact-number-input" value="50" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskRandomChanceMaxPercent" aria-label="Максимальный шанс появления права на риск">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Интервал: 1–999 раундов · шанс: 0–100%.</span>
+            </div>
+            <div class="special-setting-group">
+              <span class="special-setting-title">Время на выбор уверенности</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим времени выбора уверенности">
+                <button type="button" class="chip-btn" data-setting-mode-group="riskChoiceTimeMode" data-setting-mode="fixed" aria-pressed="false">Фиксированное</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="riskChoiceTimeMode" data-setting-mode="random" aria-pressed="false">Случайное</button>
+              </div>
+              <div id="risk-choice-time-fixed-row" class="special-setting-value-row" hidden>
+                <label for="input-risk-choice-fixed-time">Секунд</label>
+                <input type="text" id="input-risk-choice-fixed-time" class="input-number compact-number-input" value="5" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskChoiceDurationSec" aria-label="Фиксированное время выбора уверенности в секундах">
+              </div>
+              <div id="risk-choice-time-random-row" class="special-setting-value-row" hidden>
+                <span>От</span>
+                <input type="text" id="input-risk-choice-time-min" class="input-number compact-number-input" value="3" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskChoiceTimeMinSec" aria-label="Минимальное время выбора уверенности">
+                <span>до</span>
+                <input type="text" id="input-risk-choice-time-max" class="input-number compact-number-input" value="7" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="riskChoiceTimeMaxSec" aria-label="Максимальное время выбора уверенности">
+                <span>секунд</span>
+              </div>
+              <span class="setting-range-hint">Время: 1–180 секунд</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Настройки механики «Скрытый прогноз». -->
+        <section class="risk-settings-panel hidden-prediction-settings-panel duo-only-setting" aria-labelledby="hidden-prediction-settings-title">
+          <div class="risk-settings-heading risk-settings-heading-compact">
+            <h3 id="hidden-prediction-settings-title">Скрытый прогноз</h3>
+            <label class="risk-toggle-label" for="chk-hidden-prediction-enabled">
+              <input type="checkbox" id="chk-hidden-prediction-enabled">
+              <span>Включить</span>
+            </label>
+          </div>
+          <div id="hidden-prediction-settings-options" class="special-settings-options risk-settings-options" aria-disabled="true">
+            <div class="special-setting-group">
+              <span class="special-setting-title">Частота появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим частоты скрытого прогноза">
+                <button type="button" class="chip-btn" data-setting-mode-group="hiddenPredictionFrequencyMode" data-setting-mode="fixed" aria-pressed="true">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="hiddenPredictionFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="hidden-prediction-frequency-fixed-row" class="special-setting-value-row">
+                <span>Перед каждым</span>
+                <input type="text" id="input-hidden-prediction-fixed-interval" class="input-number compact-number-input" value="3" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="hiddenPredictionFixedInterval" aria-label="Фиксированный интервал скрытого прогноза">
+                <span>раундом</span>
+              </div>
+              <div id="hidden-prediction-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-hidden-prediction-chance-min" class="input-number compact-number-input" value="20" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="hiddenPredictionRandomChanceMinPercent" aria-label="Минимальный шанс скрытого прогноза">
+                <span>до</span>
+                <input type="text" id="input-hidden-prediction-chance-max" class="input-number compact-number-input" value="50" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="hiddenPredictionRandomChanceMaxPercent" aria-label="Максимальный шанс скрытого прогноза">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Интервал: 1–999 раундов · шанс: 0–100%.</span>
+            </div>
+            <div class="special-setting-group">
+              <span class="special-setting-title">Время на прогноз</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим времени на скрытый прогноз">
+                <button type="button" class="chip-btn" data-setting-mode-group="hiddenPredictionTimeMode" data-setting-mode="fixed" aria-pressed="true">Фиксированное</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="hiddenPredictionTimeMode" data-setting-mode="random" aria-pressed="false">Случайное</button>
+              </div>
+              <div id="hidden-prediction-time-fixed-row" class="special-setting-value-row">
+                <span>Время</span>
+                <input type="text" id="input-hidden-prediction-duration" class="input-number compact-number-input" value="5" inputmode="numeric" maxlength="3" data-setting-number="hiddenPredictionDurationSec" aria-label="Время на скрытый прогноз">
+                <span>секунд</span>
+              </div>
+              <div id="hidden-prediction-time-random-row" class="special-setting-value-row" hidden>
+                <span>От</span>
+                <input type="text" id="input-hidden-prediction-time-min" class="input-number compact-number-input" value="3" inputmode="numeric" maxlength="3" data-setting-number="hiddenPredictionTimeMinSec" aria-label="Минимальное случайное время скрытого прогноза">
+                <span>до</span>
+                <input type="text" id="input-hidden-prediction-time-max" class="input-number compact-number-input" value="7" inputmode="numeric" maxlength="3" data-setting-number="hiddenPredictionTimeMaxSec" aria-label="Максимальное случайное время скрытого прогноза">
+                <span>секунд</span>
+              </div>
+              <span class="setting-range-hint">Время: 1–180 секунд</span>
+            </div>
+            <label class="topic-selection-check-option hidden-prediction-network-privacy network-only-setting" for="chk-hidden-prediction-hide-opponent">
+              <input type="checkbox" id="chk-hidden-prediction-hide-opponent" checked>
+              <span>В сетевой игре скрывать мой прогноз от оппонента до раскрытия результата</span>
+            </label>
+            <p class="setting-range-hint">Допустимый интервал: 1–999 раундов · шанс: 0–100%.</p>
+          </div>
+        </section>
+
+        <!-- Выбор области знаний и сложности перед выбранными раундами. -->
+        <section class="topic-selection-settings-panel" aria-labelledby="topic-selection-settings-title">
+          <div class="topic-selection-settings-heading">
+            <div>
+              <h3 id="topic-selection-settings-title">Выбор области и сложности</h3>
+              <p data-duo-text="Перед вопросом игроки по очереди выбирают область знаний и сложность." data-solo-text="Перед вопросом вы выбираете область знаний и сложность.">Перед вопросом игроки по очереди выбирают область знаний и сложность.</p>
+            </div>
+            <label class="special-toggle-label" for="chk-topic-selection-enabled">
+              <input type="checkbox" id="chk-topic-selection-enabled">
+              <span>Включить механику</span>
+            </label>
+          </div>
+          <div id="topic-selection-settings-options" class="topic-selection-settings-options" aria-disabled="true">
+            <div class="topic-selection-setting-options-grid">
+              <label class="topic-selection-check-option" for="chk-topic-selection-all-categories">
+                <input type="checkbox" id="chk-topic-selection-all-categories">
+                <span>Выбирать из всех областей знаний, а не только выбранных перед матчем</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-topic-selection-all-difficulties">
+                <input type="checkbox" id="chk-topic-selection-all-difficulties">
+                <span>Выбирать из всех сложностей, а не только выбранных перед матчем</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-topic-selection-only-category">
+                <input type="checkbox" id="chk-topic-selection-only-category">
+                <span>Выбирать только область знаний (сложность подбирается автоматически)</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-topic-selection-only-difficulty">
+                <input type="checkbox" id="chk-topic-selection-only-difficulty">
+                <span>Выбирать только сложность (область знаний подбирается автоматически)</span>
+              </label>
+              <label class="topic-selection-check-option duo-only-setting" for="chk-topic-selection-single-chooser">
+                <input type="checkbox" id="chk-topic-selection-single-chooser">
+                <span>Один игрок выбирает и область знаний, и сложность</span>
+              </label>
+            </div>
+            <div class="topic-selection-frequency-group">
+              <span class="special-setting-title">Регулярность появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим частоты выбора области и сложности">
+                <button type="button" class="chip-btn" data-setting-mode-group="topicSelectionFrequencyMode" data-setting-mode="fixed" aria-pressed="true">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="topicSelectionFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="topic-selection-frequency-fixed-row" class="special-setting-value-row">
+                <span>Перед каждым</span>
+                <input type="text" id="input-topic-selection-fixed-interval" class="input-number compact-number-input" value="1" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="topicSelectionFixedInterval" aria-label="Интервал появления выбора области и сложности">
+                <span>вопросом</span>
+              </div>
+              <div id="topic-selection-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-topic-selection-chance-min" class="input-number compact-number-input" value="14" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="topicSelectionRandomChanceMinPercent" aria-label="Минимальный шанс выбора области и сложности">
+                <span>до</span>
+                <input type="text" id="input-topic-selection-chance-max" class="input-number compact-number-input" value="50" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="topicSelectionRandomChanceMaxPercent" aria-label="Максимальный шанс выбора области и сложности">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Новый шанс проверяется перед каждым вопросом · 0–100%</span>
+              <span class="setting-range-hint">Фиксированный интервал: 1–999 вопросов.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Секретные задания: общее количество вариантов задаётся настройкой матча; выбор Левого и затем Правого игрока. -->
+        <section class="secret-assignment-settings-panel" aria-labelledby="secret-assignment-settings-title">
+          <div class="secret-assignment-settings-heading">
+            <div>
+              <h3 id="secret-assignment-settings-title">Секретные задания</h3>
+              <p data-duo-text="Перед каждой игрой каждый игрок выбирает одну личную цель." data-solo-text="Перед каждой игрой вы выбираете одну личную цель.">Перед каждой игрой каждый игрок выбирает одну личную цель.</p>
+            </div>
+            <label class="special-toggle-label" for="chk-secret-assignments-enabled">
+              <input type="checkbox" id="chk-secret-assignments-enabled">
+              <span>Включить механику</span>
+            </label>
+          </div>
+          <div id="secret-assignment-settings-options" class="secret-assignment-settings-options" aria-disabled="true">
+            <div class="secret-assignment-category-options" aria-label="Категории секретных заданий">
+              <strong>Какие категории заданий включать в случайный список?</strong>
+              <div class="secret-assignment-category-grid">
+                <label class="topic-selection-check-option" for="chk-secret-assignments-category-areas">
+                  <input type="checkbox" id="chk-secret-assignments-category-areas" checked>
+                  <span>Задания по областям знаний</span>
+                </label>
+                <label class="topic-selection-check-option" for="chk-secret-assignments-category-difficulties">
+                  <input type="checkbox" id="chk-secret-assignments-category-difficulties" checked>
+                  <span>Задания по сложностям вопросов</span>
+                </label>
+                <label class="topic-selection-check-option" for="chk-secret-assignments-category-mechanics">
+                  <input type="checkbox" id="chk-secret-assignments-category-mechanics" checked>
+                  <span>Задания по игровым механикам</span>
+                </label>
+                <label class="topic-selection-check-option" for="chk-secret-assignments-category-universal">
+                  <input type="checkbox" id="chk-secret-assignments-category-universal" checked>
+                  <span>Универсальные задания</span>
+                </label>
+              </div>
+            </div>
+            <div class="secret-assignment-count-settings" aria-label="Количество доступных секретных заданий">
+              <strong>Количество доступных заданий</strong>
+              <div class="setting-mode-buttons" role="group" aria-label="Режим количества секретных заданий">
+                <button type="button" class="chip-btn active" data-setting-mode-group="secretAssignmentsOptionsMode" data-setting-mode="fixed" aria-pressed="true">Фиксированное</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="secretAssignmentsOptionsMode" data-setting-mode="random" aria-pressed="false">Случайное</button>
+              </div>
+              <div id="secret-assignment-options-fixed-row" class="special-setting-value-row">
+                <span>Показывать</span>
+                <input type="text" id="input-secret-assignments-options-count" class="input-number compact-number-input" value="5" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-setting-number="secretAssignmentsOptionsCount" aria-label="Фиксированное количество доступных заданий">
+                <span>вариантов</span>
+              </div>
+              <div id="secret-assignment-options-random-row" class="special-setting-value-row" hidden>
+                <span>Случайно от</span>
+                <input type="text" id="input-secret-assignments-options-min" class="input-number compact-number-input" value="3" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-setting-number="secretAssignmentsOptionsMin" aria-label="Минимальное случайное количество доступных заданий">
+                <span>до</span>
+                <input type="text" id="input-secret-assignments-options-max" class="input-number compact-number-input" value="5" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-setting-number="secretAssignmentsOptionsMax" aria-label="Максимальное случайное количество доступных заданий">
+                <span>вариантов</span>
+              </div>
+              <span class="setting-range-hint">Допустимое количество: 1–5 вариантов. Случайное значение выбирается один раз перед началом игры.</span>
+            </div>
+            <div class="secret-assignment-extra-settings">
+              <label class="topic-selection-check-option" for="chk-secret-assignments-randomize-categories">
+                <input type="checkbox" id="chk-secret-assignments-randomize-categories">
+                <span>Случайно выбирать непустой набор отмеченных категорий заданий перед матчем</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-secret-assignments-random-chance">
+                <input type="checkbox" id="chk-secret-assignments-random-chance">
+                <span>Случайный шанс появления секретных заданий</span>
+              </label>
+              <div id="secret-assignment-chance-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-secret-assignments-chance-min" class="input-number compact-number-input" value="20" inputmode="numeric" maxlength="3" data-setting-number="secretAssignmentsRandomChanceMinPercent" aria-label="Минимальный шанс секретного задания">
+                <span>до</span>
+                <input type="text" id="input-secret-assignments-chance-max" class="input-number compact-number-input" value="50" inputmode="numeric" maxlength="3" data-setting-number="secretAssignmentsRandomChanceMaxPercent" aria-label="Максимальный шанс секретного задания">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Шанс: 0–100%.</span>
+              <label class="topic-selection-check-option" for="chk-secret-assignments-timer-enabled">
+                <input type="checkbox" id="chk-secret-assignments-timer-enabled">
+                <span>Ограничить время выбора задания</span>
+              </label>
+              <div id="secret-assignment-time-options" class="secret-assignment-time-options" hidden>
+                <div class="setting-mode-buttons" role="group" aria-label="Режим времени выбора секретного задания">
+                  <button type="button" class="chip-btn" data-setting-mode-group="secretAssignmentsTimeMode" data-setting-mode="fixed" aria-pressed="true">Фиксированное</button>
+                  <button type="button" class="chip-btn" data-setting-mode-group="secretAssignmentsTimeMode" data-setting-mode="random" aria-pressed="false">Случайное</button>
+                </div>
+                <div id="secret-assignment-time-fixed-row" class="special-setting-value-row">
+                  <span>Время</span>
+                  <input type="text" id="input-secret-assignments-duration" class="input-number compact-number-input" value="15" inputmode="numeric" maxlength="3" data-setting-number="secretAssignmentsDurationSec" aria-label="Фиксированное время выбора секретного задания">
+                  <span>секунд</span>
+                </div>
+                <div id="secret-assignment-time-random-row" class="special-setting-value-row" hidden>
+                  <span>От</span>
+                  <input type="text" id="input-secret-assignments-time-min" class="input-number compact-number-input" value="10" inputmode="numeric" maxlength="3" data-setting-number="secretAssignmentsTimeMinSec" aria-label="Минимальное случайное время выбора задания">
+                  <span>до</span>
+                  <input type="text" id="input-secret-assignments-time-max" class="input-number compact-number-input" value="20" inputmode="numeric" maxlength="3" data-setting-number="secretAssignmentsTimeMaxSec" aria-label="Максимальное случайное время выбора задания">
+                  <span>секунд</span>
+                </div>
+                <span class="setting-range-hint">Время: 1–180 секунд</span>
+              </div>
+            </div>
+            <div class="secret-assignment-visibility-options network-only-setting">
+              <label class="topic-selection-check-option" for="chk-secret-assignments-show-tasks">
+                <input type="checkbox" id="chk-secret-assignments-show-tasks">
+                <span>В онлайне показывать оппоненту список доступных заданий</span>
+              </label>
+              <label class="topic-selection-check-option" for="chk-secret-assignments-show-selection">
+                <input type="checkbox" id="chk-secret-assignments-show-selection">
+                <span>В онлайне показывать оппоненту, какое задание я выбрал (доступно при показе списка)</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Механика «Ответ или отказ»: отдельный переключатель и собственная частота появления. -->
+        <section class="skip-settings-panel" aria-labelledby="skip-settings-title">
+          <div class="skip-settings-heading skip-settings-heading-compact">
+            <h3 id="skip-settings-title">Ответ или отказ</h3>
+            <label class="special-toggle-label skip-toggle-label" for="chk-answer-or-refusal-enabled">
+              <input type="checkbox" id="chk-answer-or-refusal-enabled">
+              <span>Включить механику</span>
+            </label>
+          </div>
+          <div id="answer-refusal-settings-options" class="special-settings-options skip-settings-options" aria-disabled="true">
+            <div class="special-setting-group skip-frequency-group">
+              <span class="special-setting-title">Частота появления</span>
+              <div class="setting-mode-buttons" role="group" aria-label="Частота появления отказа">
+                <button type="button" class="chip-btn" data-setting-mode-group="answerOrRefusalFrequencyMode" data-setting-mode="fixed" aria-pressed="false">Фиксированная</button>
+                <button type="button" class="chip-btn" data-setting-mode-group="answerOrRefusalFrequencyMode" data-setting-mode="random" aria-pressed="false">Случайная</button>
+              </div>
+              <div id="answer-refusal-frequency-fixed-row" class="special-setting-value-row" hidden>
+                <span>Каждые</span>
+                <input type="text" id="input-answer-refusal-frequency-fixed" class="input-number compact-number-input" value="1" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="answerOrRefusalFixedInterval" aria-label="Фиксированная частота появления отказа">
+                <span>раундов</span>
+              </div>
+              <div id="answer-refusal-frequency-random-row" class="special-setting-value-row" hidden>
+                <span>Шанс от</span>
+                <input type="text" id="input-answer-refusal-chance-min" class="input-number compact-number-input" value="14" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="answerOrRefusalRandomChanceMinPercent" aria-label="Минимальный шанс механики ответа или отказа">
+                <span>до</span>
+                <input type="text" id="input-answer-refusal-chance-max" class="input-number compact-number-input" value="34" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-setting-number="answerOrRefusalRandomChanceMaxPercent" aria-label="Максимальный шанс механики ответа или отказа">
+                <span>%</span>
+              </div>
+              <span class="setting-range-hint">Интервал: 1–999 раундов · шанс: 0–100%.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Способности: независимые запасы и восстановление для каждого игрока. -->
+        <section class="ability-settings-panel" aria-labelledby="ability-settings-title">
+          <div class="ability-settings-heading">
+            <div><h3 id="ability-settings-title">Способности</h3><p data-duo-text="Запас: 0–99 для каждого игрока · восстановление: 1–999 раундов · лимит запаса: 1–99 · использование: 1 раз за раунд." data-solo-text="Ваш запас: 0–99 · восстановление: 1–999 раундов · лимит запаса: 1–99 · использование: 1 раз за раунд.">Запас: 0–99 для каждого игрока · восстановление: 1–999 раундов · лимит запаса: 1–99 · использование: 1 раз за раунд.</p></div>
+          </div>
+          <div class="ability-selection-mode-row" role="group" aria-label="Способ выбора набора способностей">
+            <span>Выбор набора на матч</span>
+            <div class="setting-mode-buttons">
+              <button type="button" class="chip-btn active" data-ability-selection-mode="fixed" aria-pressed="true">Выбранные вручную</button>
+              <button type="button" class="chip-btn" data-ability-selection-mode="random" aria-pressed="false">Случайная комбинация</button>
+            </div>
+            <small>В случайном режиме выбирается непустая комбинация отмеченных способностей.</small>
+          </div>
+          <div class="ability-settings-grid">
+            <article class="ability-setting-card" data-ability-card="fiftyFifty">
+              <label class="ability-toggle"><input type="checkbox" data-ability-enabled="fiftyFifty"><strong>50/50</strong></label>
+              <p>Оставляет два варианта: верный и неверный.</p>
+              <div class="ability-config-line"><span>Начальный запас</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="initialMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="initialMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.initialMode.fixed"><input type="number" min="0" max="99" data-ability-field="fiftyFifty.initialFixed" aria-label="Начальное количество 50/50"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.initialMode.random" hidden><span>От</span><input type="number" min="0" max="99" data-ability-field="fiftyFifty.initialMin" aria-label="Минимум начальных 50/50"><span>до</span><input type="number" min="0" max="99" data-ability-field="fiftyFifty.initialMax" aria-label="Максимум начальных 50/50"></div>
+              <div class="ability-config-line"><span>Восстановление</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="rechargeMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="rechargeMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.rechargeMode.fixed"><input type="number" min="1" max="999" data-ability-field="fiftyFifty.rechargeFixed" aria-label="Восстановление 50/50 в раундах"><span>раундов</span></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.rechargeMode.random" hidden><span>От</span><input type="number" min="1" max="999" data-ability-field="fiftyFifty.rechargeMin" aria-label="Минимальный интервал восстановления: 50/50, в раундах"><span>до</span><input type="number" min="1" max="999" data-ability-field="fiftyFifty.rechargeMax" aria-label="Максимальный интервал восстановления: 50/50, в раундах"><span>раундов</span></div>
+              <div class="ability-config-line"><span>Лимит запаса</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="capMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="fiftyFifty" data-ability-mode-group="capMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.capMode.fixed"><input type="number" min="1" max="99" data-ability-field="fiftyFifty.capFixed" aria-label="Фиксированный лимит запаса: 50/50, количество"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="fiftyFifty.capMode.random" hidden><span>От</span><input type="number" min="1" max="99" data-ability-field="fiftyFifty.capMin" aria-label="Минимальный лимит запаса: 50/50, количество"><span>до</span><input type="number" min="1" max="99" data-ability-field="fiftyFifty.capMax" aria-label="Максимальный лимит запаса: 50/50, количество"></div>
+            </article>
+            <article class="ability-setting-card" data-ability-card="answerCheck">
+              <label class="ability-toggle"><input type="checkbox" data-ability-enabled="answerCheck"><strong>Проверка ответа</strong></label>
+              <p>Проверяет выбор, порядок, соответствие или число.</p>
+              <div class="ability-config-line"><span>Начальный запас</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="initialMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="initialMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.initialMode.fixed"><input type="number" min="0" max="99" data-ability-field="answerCheck.initialFixed" aria-label="Начальный запас: проверка ответа, количество"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.initialMode.random" hidden><span>От</span><input type="number" min="0" max="99" data-ability-field="answerCheck.initialMin" aria-label="Минимальный начальный запас: проверка ответа, количество"><span>до</span><input type="number" min="0" max="99" data-ability-field="answerCheck.initialMax" aria-label="Максимальный начальный запас: проверка ответа, количество"></div>
+              <div class="ability-config-line"><span>Восстановление</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="rechargeMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="rechargeMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.rechargeMode.fixed"><input type="number" min="1" max="999" data-ability-field="answerCheck.rechargeFixed" aria-label="Интервал восстановления: проверка ответа, в раундах"><span>раундов</span></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.rechargeMode.random" hidden><span>От</span><input type="number" min="1" max="999" data-ability-field="answerCheck.rechargeMin" aria-label="Минимальный интервал восстановления: проверка ответа, в раундах"><span>до</span><input type="number" min="1" max="999" data-ability-field="answerCheck.rechargeMax" aria-label="Максимальный интервал восстановления: проверка ответа, в раундах"><span>раундов</span></div>
+              <div class="ability-config-line"><span>Лимит запаса</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="capMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="answerCheck" data-ability-mode-group="capMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.capMode.fixed"><input type="number" min="1" max="99" data-ability-field="answerCheck.capFixed" aria-label="Фиксированный лимит запаса: проверка ответа, количество"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="answerCheck.capMode.random" hidden><span>От</span><input type="number" min="1" max="99" data-ability-field="answerCheck.capMin" aria-label="Минимальный лимит запаса: проверка ответа, количество"><span>до</span><input type="number" min="1" max="99" data-ability-field="answerCheck.capMax" aria-label="Максимальный лимит запаса: проверка ответа, количество"></div>
+            </article>
+            <article class="ability-setting-card" data-ability-card="shield">
+              <label class="ability-toggle"><input type="checkbox" data-ability-enabled="shield"><strong>Щит</strong></label>
+              <p>Отменяет списание очков один раз.</p>
+              <div class="ability-config-line"><span>Начальный запас</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="initialMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="initialMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="shield.initialMode.fixed"><input type="number" min="0" max="99" data-ability-field="shield.initialFixed" aria-label="Начальный запас: щит, количество"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="shield.initialMode.random" hidden><span>От</span><input type="number" min="0" max="99" data-ability-field="shield.initialMin" aria-label="Минимальный начальный запас: щит, количество"><span>до</span><input type="number" min="0" max="99" data-ability-field="shield.initialMax" aria-label="Максимальный начальный запас: щит, количество"></div>
+              <div class="ability-config-line"><span>Восстановление</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="rechargeMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="rechargeMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="shield.rechargeMode.fixed"><input type="number" min="1" max="999" data-ability-field="shield.rechargeFixed" aria-label="Интервал восстановления: щит, в раундах"><span>раундов</span></div>
+              <div class="ability-value-line" data-ability-values="shield.rechargeMode.random" hidden><span>От</span><input type="number" min="1" max="999" data-ability-field="shield.rechargeMin" aria-label="Минимальный интервал восстановления: щит, в раундах"><span>до</span><input type="number" min="1" max="999" data-ability-field="shield.rechargeMax" aria-label="Максимальный интервал восстановления: щит, в раундах"><span>раундов</span></div>
+              <div class="ability-config-line"><span>Лимит запаса</span><div class="setting-mode-buttons"><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="capMode" data-ability-mode="fixed">Фикс.</button><button type="button" class="chip-btn" data-ability-mode-name="shield" data-ability-mode-group="capMode" data-ability-mode="random">Случ.</button></div></div>
+              <div class="ability-value-line" data-ability-values="shield.capMode.fixed"><input type="number" min="1" max="99" data-ability-field="shield.capFixed" aria-label="Фиксированный лимит запаса: щит, количество"><span>шт.</span></div>
+              <div class="ability-value-line" data-ability-values="shield.capMode.random" hidden><span>От</span><input type="number" min="1" max="99" data-ability-field="shield.capMin" aria-label="Минимальный лимит запаса: щит, количество"><span>до</span><input type="number" min="1" max="99" data-ability-field="shield.capMax" aria-label="Максимальный лимит запаса: щит, количество"></div>
+            </article>
+          </div>
+          <div class="ability-privacy-options network-only-setting">
+            <strong>Общие правила приватности онлайн-матча</strong>
+            <label><input type="checkbox" data-network-privacy="hideAbilityUsage"> Скрывать использование способностей у обоих игроков</label>
+            <label><input type="checkbox" data-network-privacy="hideAbilityCount"> Скрывать количество доступных способностей у обоих игроков</label>
+            <label><input type="checkbox" data-network-privacy="hideRiskChoices"> Скрывать выборы обоих игроков в механике «Право на риск»</label>
+            <label><input type="checkbox" data-network-privacy="hideTopicSelections"> Скрывать выбор игрока в механике «Выбор категории и сложности»</label>
+            <p>Правила применяются симметрично к обоим участникам. Список возможных вариантов остаётся видимым.</p>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- Отдельная фаза выбора области знаний и сложности до подготовки вопроса. -->
+    <section id="screen-secret-assignment-selection" class="screen secret-assignment-screen" aria-label="Выбор секретного задания">
+      <div class="secret-assignment-card">
+        <div id="secret-assignment-timer" class="secret-assignment-timer" hidden>
+          <span>Время на выбор</span>
+          <strong id="secret-assignment-timer-text">15,0 с</strong>
+          <div class="secret-assignment-timer-track"><div id="secret-assignment-timer-fill" class="secret-assignment-timer-fill"></div></div>
+        </div>
+        <div class="secret-assignment-kicker" id="secret-assignment-kicker">ЛИЧНАЯ ЦЕЛЬ · ПОДГОТОВКА К ИГРЕ</div>
+        <h2 id="secret-assignment-title">Выбор секретного задания</h2>
+        <p id="secret-assignment-instruction" class="secret-assignment-instruction">Левый игрок выбирает одну из предложенных целей.</p>
+        <div id="secret-assignment-list" class="secret-assignment-list" role="listbox" aria-label="Варианты секретного задания" tabindex="0"></div>
+        <div id="secret-assignment-waiting" class="secret-assignment-waiting" hidden>
+          <span class="secret-assignment-waiting-pulse" aria-hidden="true"></span>
+          <strong id="secret-assignment-waiting-title">Игрок выбирает секретное задание</strong>
+          <span id="secret-assignment-waiting-detail">Содержание выбора пока не показывается.</span>
+        </div>
+        <div class="secret-assignment-footer">
+          <span id="secret-assignment-key-hint" class="secret-assignment-key-hint">Клавиши перемещения и подтверждения назначаются в настройках</span>
+          <button type="button" id="btn-secret-assignment-confirm" class="btn btn-primary">Выбрать задание ↵</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-topic-selection" class="screen topic-selection-screen" aria-label="Выбор области знаний и сложности">
+      <div class="topic-selection-card">
+        <div class="topic-selection-kicker" id="topic-selection-round-type">ПОДГОТОВКА ВОПРОСА</div>
+        <h2 id="topic-selection-title">Выбор области знаний</h2>
+        <p id="topic-selection-instruction" class="topic-selection-instruction">Игрок выбирает область знаний.</p>
+        <div class="topic-selection-progress" aria-hidden="true">
+          <span id="topic-selection-progress-category" class="is-current">1 · Область</span>
+          <span class="topic-selection-progress-line"></span>
+          <span id="topic-selection-progress-difficulty">2 · Сложность</span>
+        </div>
+        <div id="topic-selection-list" class="topic-selection-list" role="listbox" aria-label="Варианты выбора" tabindex="0"></div>
+        <div class="topic-selection-footer">
+          <span id="topic-selection-key-hint">Клавиши перемещения и подтверждения назначаются в настройках</span>
+          <button type="button" id="btn-topic-selection-confirm" class="btn btn-primary">Подтвердить выбор ↵</button>
+        </div>
+        <p id="topic-selection-waiting" class="topic-selection-waiting" hidden>Ожидаем выбора второго игрока…</p>
+      </div>
+    </section>
+
+    <!-- Заставка контрольного раунда: таймер не запускается до её завершения. -->
+    <section id="screen-special-intro" class="screen special-intro-screen" aria-label="Начало контрольного вопроса">
+      <div class="special-intro-card special-intro-card-simple">
+        <h2>Контрольный вопрос</h2>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         3. ЭКРАН ИГРОВОГО РАУНДА (screen-round)
+         ================================================================== -->
+    <section id="screen-round" class="screen" aria-label="Игровой раунд" data-duo-aria-label="Дуэльный игровой раунд" data-solo-aria-label="Одиночный игровой раунд">
+      <!-- Верхняя панель очков игроков и общего таймера -->
+      <div class="game-hud">
+        <div id="hud-p1-card" class="player-hud p1">
+          <div class="player-meta">
+            <div class="player-name" style="color:var(--p1-color);">Левый игрок</div>
+            <div id="hud-p1-status" class="player-status-pill">Ожидание ответа...</div>
+            <div id="hud-p1-streak" class="player-streak-indicator">Серия побед: 0</div>
+            <div id="hud-p1-loss-streak" class="player-streak-indicator loss-streak-indicator">Серия поражений: 0</div>
+            <div id="hud-p1-confidence" class="player-confidence-status p1" hidden></div>
+            <div id="hud-p1-time-bank" class="player-time-bank p1" hidden>Осталось: 90,0 с</div>
+            <div id="hud-p1-secret-assignment" class="player-secret-assignment p1" hidden></div>
+            <div id="hud-p1-abilities" class="ability-hud p1" hidden>
+              <button type="button" data-ability-player="1" data-ability="fiftyFifty"><span>50/50</span><b id="hud-p1-count-fiftyFifty">0</b><kbd id="hud-p1-key-fiftyFifty">Num+</kbd></button>
+              <button type="button" data-ability-player="1" data-ability="answerCheck"><span>Проверка</span><b id="hud-p1-count-answerCheck">0</b><kbd id="hud-p1-key-answerCheck">Num−</kbd></button>
+              <button type="button" data-ability-player="1" data-ability="shield"><span>Щит</span><b id="hud-p1-count-shield">0</b><kbd id="hud-p1-key-shield">Num*</kbd><i id="hud-p1-shield-active" hidden>⛨</i></button>
+              <span id="hud-p1-ability-feedback" class="ability-feedback" hidden></span>
+            </div>
+          </div>
+          <div id="hud-p1-score" class="player-score-box">0</div>
+        </div>
+
+        <div class="round-center-hud">
+          <div id="round-counter-text" class="round-counter-label">Раунд 1 из 10</div>
+          <div id="timer-numeric" class="timer-numeric">15,0 с</div>
+          <div id="timer-bar-track" class="timer-bar-track">
+            <div id="timer-bar-fill" class="timer-bar-fill"></div>
+          </div>
+          <div id="score-target-panel" class="score-target-panel" hidden>
+            <div id="score-target-title" class="score-target-title">Цель матча — 30 очков</div>
+            <div class="score-target-player-row p1">
+              <span aria-label="Левый игрок" title="Левый игрок">Л</span><div class="score-target-track"><div id="score-target-p1-fill" class="score-target-fill"></div></div><strong id="score-target-p1-text">0 / 30</strong>
+            </div>
+            <div class="score-target-player-row p2">
+              <span aria-label="Правый игрок" title="Правый игрок">П</span><div class="score-target-track"><div id="score-target-p2-fill" class="score-target-fill"></div></div><strong id="score-target-p2-text">0 / 30</strong>
+            </div>
+            <div id="score-overtime-status" class="score-overtime-status" hidden>ДОПОЛНИТЕЛЬНАЯ ИГРА · преимущество по счёту определит победителя</div>
+          </div>
+        </div>
+
+        <div id="hud-p2-card" class="player-hud p2">
+          <div class="player-meta">
+            <div class="player-name" style="color:var(--p2-color);">Правый игрок</div>
+            <div id="hud-p2-status" class="player-status-pill">Ожидание ответа...</div>
+            <div id="hud-p2-streak" class="player-streak-indicator">Серия побед: 0</div>
+            <div id="hud-p2-loss-streak" class="player-streak-indicator loss-streak-indicator">Серия поражений: 0</div>
+            <div id="hud-p2-confidence" class="player-confidence-status p2" hidden></div>
+            <div id="hud-p2-time-bank" class="player-time-bank p2" hidden>Осталось: 90,0 с</div>
+            <div id="hud-p2-secret-assignment" class="player-secret-assignment p2" hidden></div>
+            <div id="hud-p2-abilities" class="ability-hud p2" hidden>
+              <button type="button" data-ability-player="2" data-ability="fiftyFifty"><span>50/50</span><b id="hud-p2-count-fiftyFifty">0</b><kbd id="hud-p2-key-fiftyFifty">Num/</kbd></button>
+              <button type="button" data-ability-player="2" data-ability="answerCheck"><span>Проверка</span><b id="hud-p2-count-answerCheck">0</b><kbd id="hud-p2-key-answerCheck">`</kbd></button>
+              <button type="button" data-ability-player="2" data-ability="shield"><span>Щит</span><b id="hud-p2-count-shield">0</b><kbd id="hud-p2-key-shield">\</kbd><i id="hud-p2-shield-active" hidden>⛨</i></button>
+              <span id="hud-p2-ability-feedback" class="ability-feedback" hidden></span>
+            </div>
+          </div>
+          <div id="hud-p2-score" class="player-score-box">0</div>
+        </div>
+      </div>
+
+      <div id="special-round-toast" class="special-round-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Фаза скрытого прогноза: игроки по очереди прогнозируют результат соперника до вопроса и права на риск. -->
+      <section id="hidden-prediction-panel" class="hidden-prediction-panel" aria-label="Скрытый прогноз" hidden>
+        <div class="hidden-prediction-heading">
+          <div class="confidence-kicker">Тактическое предсказание</div>
+          <h2>ПРЕДСКАЖИ ИСХОД ОТВЕТА СОПЕРНИКА</h2>
+          <p id="hidden-prediction-instruction">Выбери, как, по твоему мнению, ответит соперник.</p>
+        </div>
+        <div class="hidden-prediction-turn" id="hidden-prediction-turn" aria-live="polite">Сейчас выбирает Левый игрок</div>
+        <div id="hidden-prediction-list" class="hidden-prediction-list" role="listbox" aria-label="Варианты прогноза"></div>
+        <div id="hidden-prediction-waiting" class="hidden-prediction-waiting" hidden>Ожидаем, пока соперник сделает прогноз…</div>
+        <div id="hidden-prediction-opponent-status" class="hidden-prediction-opponent-status" hidden></div>
+        <div class="hidden-prediction-footer">
+          <span id="hidden-prediction-key-hint">Клавиши перемещения и подтверждения назначаются в настройках</span>
+          <button type="button" id="btn-hidden-prediction-confirm" class="btn btn-primary hidden-prediction-confirm">Подтвердить прогноз</button>
+        </div>
+        <p id="hidden-prediction-footnote" class="confidence-selection-footnote"></p>
+      </section>
+
+      <!-- Фаза выбора уверенности: до её завершения вопрос и варианты не выводятся в интерфейс. -->
+      <section id="confidence-selection-panel" class="confidence-selection-panel" aria-label="Выбор уверенности" hidden>
+        <div class="confidence-selection-heading">
+          <div class="confidence-kicker">Тактическое решение</div>
+          <h2>ОЦЕНИ СВОЮ УВЕРЕННОСТЬ</h2>
+          <p>Выбери уровень риска.</p>
+        </div>
+        <div class="confidence-player-grid">
+          <article class="confidence-player p1" data-confidence-panel-player="1">
+            <h3>Левый игрок</h3>
+            <div class="confidence-choice-buttons">
+              <button type="button" class="confidence-choice-btn cautious" data-confidence-player="1" data-confidence-choice="cautious">
+                <kbd class="confidence-hotkey">Z</kbd><strong>Осторожно</strong><span>Обычная награда · ошибка −1</span>
+              </button>
+              <button type="button" class="confidence-choice-btn confident" data-confidence-player="1" data-confidence-choice="confident">
+                <kbd class="confidence-hotkey">X</kbd><strong>Уверенно</strong><span>Правильно +0,5 · ошибка −1,5</span>
+              </button>
+            </div>
+            <p id="confidence-p1-status" class="confidence-player-status" aria-live="polite">Ожидается выбор</p>
+          </article>
+          <article class="confidence-player p2" data-confidence-panel-player="2">
+            <h3>Правый игрок</h3>
+            <div class="confidence-choice-buttons">
+              <button type="button" class="confidence-choice-btn cautious" data-confidence-player="2" data-confidence-choice="cautious">
+                <kbd class="confidence-hotkey">M</kbd><strong>Осторожно</strong><span>Обычная награда · ошибка −1</span>
+              </button>
+              <button type="button" class="confidence-choice-btn confident" data-confidence-player="2" data-confidence-choice="confident">
+                <kbd class="confidence-hotkey">,</kbd><strong>Уверенно</strong><span>Правильно +0,5 · ошибка −1,5</span>
+              </button>
+            </div>
+            <p id="confidence-p2-status" class="confidence-player-status" aria-live="polite">Ожидается выбор</p>
+          </article>
+        </div>
+        <p id="confidence-selection-footnote" class="confidence-selection-footnote"></p>
+      </section>
+      <!-- Область вопроса -->
+      <div class="question-stage">
+        <div id="question-category-tag" class="question-category-tag">Категория</div>
+        <div class="question-prompt">
+          <span id="question-prompt-text">Вопрос</span>
+          <span id="question-target-highlight" class="question-target-highlight"></span>
+        </div>
+        <div id="question-media-frame" class="question-media-frame" style="display:none;"></div>
+      </div>
+
+      <!-- Четыре вертикальные карточки вариантов ответа (структура Раздела 11.1) -->
+      <div class="answers-stack">
+        <!-- Карточка №1 -->
+        <div id="answer-card-0" class="answer-card">
+          <div class="mouse-zone zone-p1" data-mouse-player="1" title="Клик левой половины — ответ Левого игрока" data-duo-title="Клик левой половины — ответ Левого игрока" data-solo-title="Нажмите в любой точке карточки, чтобы выбрать ответ"></div>
+          <div class="mouse-zone zone-p2" data-mouse-player="2" title="Клик правой половины — ответ Правого игрока"></div>
+          <div class="key-slot p1-slot">
+            <span class="keycap p1-key" data-role="p1-key">A</span>
+            <span class="choice-badge p1-badge" aria-label="Левый игрок" title="Левый игрок">Л</span>
+          </div>
+          <div class="answer-content" data-role="answer-content"></div>
+          <div class="key-slot p2-slot">
+            <span class="choice-badge p2-badge" aria-label="Правый игрок" title="Правый игрок">П</span>
+            <span class="keycap p2-key" data-role="p2-key">J</span>
+          </div>
+        </div>
+
+        <!-- Карточка №2 -->
+        <div id="answer-card-1" class="answer-card">
+          <div class="mouse-zone zone-p1" data-mouse-player="1" title="Клик левой половины — ответ Левого игрока" data-duo-title="Клик левой половины — ответ Левого игрока" data-solo-title="Нажмите в любой точке карточки, чтобы выбрать ответ"></div>
+          <div class="mouse-zone zone-p2" data-mouse-player="2" title="Клик правой половины — ответ Правого игрока"></div>
+          <div class="key-slot p1-slot">
+            <span class="keycap p1-key" data-role="p1-key">S</span>
+            <span class="choice-badge p1-badge" aria-label="Левый игрок" title="Левый игрок">Л</span>
+          </div>
+          <div class="answer-content" data-role="answer-content"></div>
+          <div class="key-slot p2-slot">
+            <span class="choice-badge p2-badge" aria-label="Правый игрок" title="Правый игрок">П</span>
+            <span class="keycap p2-key" data-role="p2-key">K</span>
+          </div>
+        </div>
+
+        <!-- Карточка №3 -->
+        <div id="answer-card-2" class="answer-card">
+          <div class="mouse-zone zone-p1" data-mouse-player="1" title="Клик левой половины — ответ Левого игрока" data-duo-title="Клик левой половины — ответ Левого игрока" data-solo-title="Нажмите в любой точке карточки, чтобы выбрать ответ"></div>
+          <div class="mouse-zone zone-p2" data-mouse-player="2" title="Клик правой половины — ответ Правого игрока"></div>
+          <div class="key-slot p1-slot">
+            <span class="keycap p1-key" data-role="p1-key">D</span>
+            <span class="choice-badge p1-badge" aria-label="Левый игрок" title="Левый игрок">Л</span>
+          </div>
+          <div class="answer-content" data-role="answer-content"></div>
+          <div class="key-slot p2-slot">
+            <span class="choice-badge p2-badge" aria-label="Правый игрок" title="Правый игрок">П</span>
+            <span class="keycap p2-key" data-role="p2-key">L</span>
+          </div>
+        </div>
+
+        <!-- Карточка №4 -->
+        <div id="answer-card-3" class="answer-card">
+          <div class="mouse-zone zone-p1" data-mouse-player="1" title="Клик левой половины — ответ Левого игрока" data-duo-title="Клик левой половины — ответ Левого игрока" data-solo-title="Нажмите в любой точке карточки, чтобы выбрать ответ"></div>
+          <div class="mouse-zone zone-p2" data-mouse-player="2" title="Клик правой половины — ответ Правого игрока"></div>
+          <div class="key-slot p1-slot">
+            <span class="keycap p1-key" data-role="p1-key">F</span>
+            <span class="choice-badge p1-badge" aria-label="Левый игрок" title="Левый игрок">Л</span>
+          </div>
+          <div class="answer-content" data-role="answer-content"></div>
+          <div class="key-slot p2-slot">
+            <span class="choice-badge p2-badge" aria-label="Правый игрок" title="Правый игрок">П</span>
+            <span class="keycap p2-key" data-role="p2-key">I</span>
+          </div>
+        </div>
+      </div>
+
+
+
+      <section id="math-answer-panel" class="math-answer-panel" hidden aria-label="Ввод ответа на математическое задание">
+        <article class="math-player-panel math-player-p1" data-math-player="1">
+          <header><strong>Левый игрок</strong><span id="math-p1-key-summary">Цифры и подтверждение настраиваются отдельно</span></header>
+          <output id="math-draft-p1" class="math-answer-display" aria-live="polite">Введите ответ</output>
+          <button type="button" id="btn-math-clear-p1" class="btn math-clear-button">Очистить ответ</button>
+          <small id="math-p1-digit-hint"></small>
+        </article>
+        <article class="math-player-panel math-player-p2" data-math-player="2">
+          <header><strong>Правый игрок</strong><span id="math-p2-key-summary">Цифры и подтверждение настраиваются отдельно</span></header>
+          <output id="math-draft-p2" class="math-answer-display" aria-live="polite">Введите ответ</output>
+          <button type="button" id="btn-math-clear-p2" class="btn math-clear-button">Очистить ответ</button>
+          <small id="math-p2-digit-hint"></small>
+        </article>
+        <p class="math-answer-hint" id="math-answer-hint"></p>
+      </section>
+
+      <section id="multiple-answer-actions" class="multiple-answer-actions" hidden aria-label="Дополнительные действия для специальных вопросов">
+        <div class="multiple-action-player p1">
+          <strong>Левый игрок</strong>
+          <button type="button" id="btn-multiple-submit-p1" class="multiple-action-btn">Подтвердить выбор <kbd>C</kbd></button>
+          <button type="button" id="btn-multiple-none-p1" class="multiple-action-btn is-none">Правильных ответов нет <kbd>V</kbd></button>
+        </div>
+        <div class="multiple-action-player p2">
+          <strong>Правый игрок</strong>
+          <button type="button" id="btn-multiple-submit-p2" class="multiple-action-btn">Подтвердить выбор <kbd>H</kbd></button>
+          <button type="button" id="btn-multiple-none-p2" class="multiple-action-btn is-none">Правильных ответов нет <kbd>U</kbd></button>
+        </div>
+        <p class="multiple-answer-hint">Можно отметить несколько вариантов.</p>
+      </section>
+
+      <div id="skip-actions" class="skip-actions" hidden aria-label="Отказ от ответа">
+        <div class="skip-action-player p1">
+          <button type="button" id="btn-skip-p1" class="skip-action-btn" aria-label="Левый игрок: отказаться от ответа" disabled>
+            <span class="skip-action-main">Отказаться от ответа</span>
+            <kbd id="skip-p1-key" class="keycap p1-key">G</kbd>
+            <small id="skip-p1-cost"></small>
+          </button>
+        </div>
+        <div class="skip-action-player p2">
+          <button type="button" id="btn-skip-p2" class="skip-action-btn" aria-label="Правый игрок: отказаться от ответа" disabled>
+            <span class="skip-action-main">Отказаться от ответа</span>
+            <kbd id="skip-p2-key" class="keycap p2-key">O</kbd>
+            <small id="skip-p2-cost"></small>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================================================================
+         4. ЭКРАН РЕЗУЛЬТАТА РАУНДА (screen-round-result)
+         ================================================================== -->
+    <section id="screen-round-result" class="screen" aria-label="Результат раунда">
+      <div class="panel-card round-result-box">
+        <div class="panel-header">
+          <h2 id="res-round-title" class="panel-title">Раунд завершён</h2>
+          <button type="button" id="btn-next-round" class="btn btn-primary">Следующий раунд →</button>
+        </div>
+
+        <div class="correct-answer-banner">
+          <div id="res-correct-answer-label" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;color:var(--status-correct);">
+            Правильный ответ
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+            <div id="res-correct-media-box" class="answer-media-box" style="width:68px;height:46px;"></div>
+            <div id="res-correct-answer-text" style="font-size:1.25rem;font-weight:800;"></div>
+          </div>
+          <div id="res-answer-explanation" class="answer-explanation" style="display:none;"></div>
+          <div id="res-situation-text" style="font-size:0.92rem;font-weight:600;color:var(--text-primary);margin-top:4px;"></div>
+        </div>
+
+        <div class="duel-comparison-grid">
+          <!-- Карточка результата Левого игрока -->
+          <div class="player-result-card p1-card">
+            <div style="font-size:1.1rem;font-weight:800;color:var(--p1-color);margin-bottom:10px;">Левый игрок</div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Выбранный ответ:</span>
+              <strong id="res-p1-answer">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Результат:</span>
+              <strong id="res-p1-status">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Время реакции:</span>
+              <strong id="res-p1-time">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Очки за раунд:</span>
+              <span id="res-p1-delta" class="delta-score">0</span>
+            </div>
+            <p id="res-p1-confidence-detail" class="confidence-result-detail" hidden></p>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Текущий счёт в матче:</span>
+              <strong id="res-p1-total" style="font-size:1.15rem;color:var(--p1-color);">0</strong>
+            </div>
+          </div>
+
+          <!-- Карточка результата Правого игрока -->
+          <div class="player-result-card p2-card">
+            <div style="font-size:1.1rem;font-weight:800;color:var(--p2-color);margin-bottom:10px;">Правый игрок</div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Выбранный ответ:</span>
+              <strong id="res-p2-answer">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Результат:</span>
+              <strong id="res-p2-status">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Время реакции:</span>
+              <strong id="res-p2-time">—</strong>
+            </div>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Очки за раунд:</span>
+              <span id="res-p2-delta" class="delta-score">0</span>
+            </div>
+            <p id="res-p2-confidence-detail" class="confidence-result-detail" hidden></p>
+            <div class="result-row">
+              <span style="color:var(--text-secondary);">Текущий счёт в матче:</span>
+              <strong id="res-p2-total" style="font-size:1.15rem;color:var(--p2-color);">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         ПЕРЕХОД МЕЖДУ ИГРАМИ В СЕРИИ
+         ================================================================== -->
+    <section id="screen-series-transition" class="screen" aria-label="Переход к следующей игре">
+      <div class="panel-card series-transition-card">
+        <div class="series-transition-kicker">СЕРИЯ ИГР</div>
+        <div class="series-transition-mark" aria-hidden="true">↗</div>
+        <h2 id="series-transition-title">Игра 2</h2>
+        <p id="series-transition-subtitle">Подготовка следующей игры</p>
+        <div class="series-transition-score" id="series-transition-score">0 : 0</div>
+        <p class="series-transition-footnote">Настройки применяются к следующей игре. Предыдущий результат уже сохранён в итогах серии.</p>
+        <div class="series-transition-actions">
+          <button type="button" id="btn-series-start-next" class="btn btn-primary btn-lg series-transition-start">Начать следующую игру →</button>
+          <button type="button" class="btn btn-lg series-transition-menu" data-nav-screen="screen-menu">Вернуться в меню</button>
+        </div>
+        <p id="series-transition-waiting" class="series-transition-waiting" hidden>Ожидаем запуска создателя комнаты…</p>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         5. ФИНАЛЬНЫЙ ЭКРАН МАТЧА (screen-final)
+         ================================================================== -->
+    <section id="screen-final" class="screen" aria-label="Итоги матча">
+      <div class="panel-card round-result-box">
+        <div class="final-action-buttons">
+          <button type="button" id="btn-play-again" class="btn btn-primary btn-lg">Сыграть ещё раз</button>
+          <button type="button" id="btn-final-settings" class="btn btn-lg" data-nav-screen="screen-setup">Настройки матча</button>
+          <button type="button" class="btn btn-lg" data-nav-screen="screen-menu">В главное меню</button>
+        </div>
+        <div style="text-align:center;margin-bottom:22px;">
+          <div id="final-screen-kicker" style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+            Матч завершён
+          </div>
+          <h2 id="final-winner-banner" style="font-size:2.1rem;font-weight:800;margin:6px 0;">Победитель</h2>
+          <p id="final-winner-sub" style="font-size:1.1rem;color:var(--text-secondary);font-weight:600;"></p>
+          <p id="final-special-skip-note" class="final-special-skip-note" hidden></p>
+        </div>
+
+        <section id="series-final-panel" class="series-final-panel" hidden aria-label="Итоги серии игр">
+          <div class="series-final-heading">
+            <div>
+              <h3 id="series-final-title">Серия игр</h3>
+              <p id="series-final-score" class="series-final-score">0 : 0</p>
+              <p id="series-final-subtitle" class="series-final-subtitle"></p>
+            </div>
+          </div>
+          <div class="series-results-table-wrap">
+            <table class="stats-comparison-table series-results-table">
+              <thead><tr><th>Игра</th><th>Счёт</th><th>Результат</th></tr></thead>
+              <tbody id="series-games-tbody"></tbody>
+            </table>
+          </div>
+          <section id="series-overall-section" class="series-overall-section" hidden>
+            <h4>Общая статистика по всем играм</h4>
+            <div class="series-results-table-wrap">
+              <table class="stats-comparison-table">
+                <thead><tr><th>Показатель</th><th style="color:var(--p1-color);">Левый игрок</th><th style="color:var(--p2-color);">Правый игрок</th></tr></thead>
+                <tbody id="series-overall-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="final-secret-assignments" class="final-secret-assignments" hidden aria-label="Результаты секретных заданий" data-duo-aria-label="Результаты секретных заданий" data-solo-aria-label="Результат секретного задания">
+          <h3 data-duo-text="Секретные задания" data-solo-text="Секретное задание">Секретные задания</h3>
+          <div class="final-secret-assignment-grid">
+            <article class="final-secret-assignment-card p1-card">
+              <strong data-duo-text="Левый игрок" data-solo-text="Игрок">Левый игрок</strong>
+              <div id="final-secret-p1-title">—</div>
+              <p id="final-secret-p1-progress">Прогресс: 0 / 0</p>
+            </article>
+            <article class="final-secret-assignment-card p2-card">
+              <strong>Правый игрок</strong>
+              <div id="final-secret-p2-title">—</div>
+              <p id="final-secret-p2-progress">Прогресс: 0 / 0</p>
+            </article>
+          </div>
+        </section>
+
+
+        <section class="match-analytics" aria-label="Подробная аналитика матча">
+          <div class="match-analytics-heading">
+            <div>
+              <h3>Аналитика матча</h3>
+              <p>Расчёты построены по журналу фактически завершённых раундов. Контрольные вопросы входят в общую результативность, но выделены отдельно.</p>
+            </div>
+          </div>
+
+          <div id="analytics-overview" class="analytics-overview"></div>
+
+          <section class="analytics-section" aria-labelledby="analytics-chart-title">
+            <div class="analytics-section-header">
+              <h4 id="analytics-chart-title">Изменение счёта по ходу матча</h4>
+              <span id="analytics-chart-caption" class="analytics-note-inline"></span>
+            </div>
+            <div id="analytics-chart-wrap" class="analytics-chart-wrap">
+              <canvas id="analytics-score-chart" aria-label="График изменения счёта Левого игрока и Правого игрока" role="img"></canvas>
+              <div id="analytics-chart-tooltip" class="analytics-chart-tooltip" hidden></div>
+            </div>
+            <div class="analytics-chart-legend"><span class="legend-p1">Левый игрок</span><span class="legend-p2">Правый игрок</span><span class="legend-special">◆ Контрольный вопрос</span></div>
+          </section>
+
+          <section class="analytics-section" aria-labelledby="analytics-category-title">
+            <h4 id="analytics-category-title">Результативность по категориям</h4>
+            <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Категория</th><th>Левый игрок</th><th>Правый игрок</th></tr></thead><tbody id="analytics-category-tbody"></tbody></table></div>
+          </section>
+
+          <section class="analytics-section" aria-labelledby="analytics-difficulty-title">
+            <h4 id="analytics-difficulty-title">Результативность по сложности</h4>
+            <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Сложность</th><th>Левый игрок</th><th>Правый игрок</th></tr></thead><tbody id="analytics-difficulty-tbody"></tbody></table></div>
+            <p class="analytics-note">Высокая сложность включает обычные вопросы и контрольные вопросы. Ниже они показаны раздельно, а общий результат рассчитан по всем фактически сыгранным вопросам.</p>
+          </section>
+
+          <section id="analytics-math-section" class="analytics-section" aria-labelledby="analytics-math-title" hidden>
+            <h4 id="analytics-math-title">Математические задания</h4>
+            <div id="analytics-math-content" class="analytics-two-columns"></div>
+          </section>
+
+          <section id="analytics-special-section" class="analytics-section" aria-labelledby="analytics-special-title" hidden>
+            <h4 id="analytics-special-title">Контрольные вопросы</h4>
+            <div id="analytics-special-content" class="analytics-two-columns"></div>
+          </section>
+
+          <section id="analytics-skip-section" class="analytics-section" aria-labelledby="analytics-skip-title" hidden>
+            <h4 id="analytics-skip-title">Ответ или отказ</h4>
+            <div id="analytics-skip-content" class="analytics-two-columns"></div>
+          </section>
+
+          <section id="analytics-risk-section" class="analytics-section" aria-labelledby="analytics-risk-title" hidden>
+            <h4 id="analytics-risk-title">Право на риск — статистика уверенности</h4>
+            <div id="analytics-risk-content" class="analytics-two-columns"></div>
+            <div id="analytics-risk-breakdown" class="analytics-risk-breakdown"></div>
+          </section>
+
+          <section class="analytics-section" aria-labelledby="analytics-speed-title">
+            <h4 id="analytics-speed-title">Скорость и одновременность ответов</h4>
+            <div id="analytics-speed-content" class="analytics-two-columns"></div>
+          </section>
+
+          <section class="analytics-section" aria-labelledby="analytics-streak-title">
+            <h4 id="analytics-streak-title">Серии и компенсации</h4>
+            <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Показатель</th><th>Левый игрок</th><th>Правый игрок</th></tr></thead><tbody id="analytics-streak-tbody"></tbody></table></div>
+          </section>
+
+          <section class="analytics-section" aria-labelledby="analytics-history-title">
+            <h4 id="analytics-history-title">История матча</h4>
+            <div id="analytics-round-history" class="analytics-round-history"></div>
+          </section>
+        </section>
+
+      </div>
+    </section>
+
+
+    <!-- ==================================================================
+         7. ЭКРАН НАСТРОЕК ИГРЫ (screen-settings)
+         ================================================================== -->
+    <section id="screen-settings" class="screen" aria-label="Настройки игры">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Настройки управления, звука и оформления</h2>
+          <button type="button" class="btn btn-sm" data-nav-screen="screen-menu">← В главное меню</button>
+        </div>
+
+        <section class="language-settings-panel" aria-labelledby="language-settings-title">
+          <div class="language-settings-copy">
+            <h3 id="language-settings-title">Язык игры</h3>
+            <p>Выберите язык интерфейса, игровых сообщений и заданий. По умолчанию используется русский.</p>
+          </div>
+          <div class="language-switch" role="group" aria-label="Язык игры">
+            <button type="button" class="language-option is-active" data-game-language="ru" aria-pressed="true">Русский</button>
+            <button type="button" class="language-option" data-game-language="en" aria-pressed="false">English</button>
+          </div>
+        </section>
+
+        <div class="pause-shortcut-settings" role="note">
+          <strong>Системные действия матча</strong>
+          <span><kbd id="pause-key-label">F9</kbd> — поставить раунд на паузу · <kbd id="resume-key-label">F10</kbd> — продолжить. Назначения можно изменить ниже. <span class="network-only-setting">В сетевой игре паузой и продолжением управляет только создатель комнаты.</span></span>
+          <div id="keybind-rows-global" class="keybind-list global-keybind-list"></div>
+        </div>
+
+        <div class="keybind-mode-tabs" role="tablist" aria-label="Профиль управления">
+          <button type="button" class="keybind-mode-tab active" id="btn-keybind-tab-duo" data-keybind-tab="duo" role="tab" aria-selected="true" aria-controls="keybind-page-duo">Управление для двоих</button>
+          <button type="button" class="keybind-mode-tab" id="btn-keybind-tab-solo" data-keybind-tab="solo" role="tab" aria-selected="false" aria-controls="keybind-page-solo">Управление для одного</button>
+        </div>
+
+        <section id="keybind-page-duo" class="keybind-mode-page" role="tabpanel" aria-labelledby="btn-keybind-tab-duo">
+          <div class="settings-grid">
+            <!-- Управление Левого игрока -->
+            <div class="form-group">
+              <label class="form-label" style="color:var(--p1-color);">Управление: Левый игрок</label>
+              <span class="form-sublabel">Нажмите «Изменить», чтобы назначить удобную клавишу (работает в любой раскладке)</span>
+              <div id="keybind-rows-p1" class="keybind-list"></div>
+            </div>
+
+            <!-- Управление Правого игрока -->
+            <div class="form-group">
+              <label class="form-label" style="color:var(--p2-color);">Управление: Правый игрок</label>
+              <span class="form-sublabel">Конфликты клавиш между игроками и системные клавиши автоматически блокируются</span>
+              <div id="keybind-rows-p2" class="keybind-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="keybind-page-solo" class="keybind-mode-page" role="tabpanel" aria-labelledby="btn-keybind-tab-solo" hidden>
+          <div class="form-group keybind-solo-group">
+            <label class="form-label" style="color:var(--p1-color);">Управление: Игрок</label>
+            <span class="form-sublabel">Отдельный набор клавиш для одиночной игры. Он не конфликтует с назначениями дуо-режима.</span>
+            <div id="keybind-rows-solo" class="keybind-list"></div>
+          </div>
+        </section>
+
+        <div style="margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:flex-end;">
+          <button type="button" id="btn-reset-keybinds" class="btn btn-sm">
+            Сбросить все назначения клавиш к стандартным значениям
+          </button>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Настройки звука -->
+          <div class="form-group">
+            <label class="form-label">Настройки звука</label>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px;">
+              <label style="display:flex;align-items:center;justify-content:space-between;">
+                <span>Фоновая музыка</span>
+                <input type="checkbox" id="chk-music-enabled" checked style="width:18px;height:18px;accent-color:var(--accent-primary);">
+              </label>
+              <div class="volume-control-row" style="display:flex;align-items:center;gap:12px;">
+                <span style="font-size:0.86rem;color:var(--text-secondary);min-width:135px;">Громкость музыки:</span>
+                <input type="range" id="range-music-vol" aria-label="Громкость фоновой музыки" min="0" max="100" value="35" style="flex:1;">
+                <span id="val-music-vol" style="min-width:42px;text-align:right;font-size:0.86rem;">35%</span>
+              </div>
+              <label for="select-sound-style" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;">
+                <span>Характер звукового оформления</span>
+                <select id="select-sound-style" class="sound-style-select" style="max-width:210px;">
+                  <option value="calm">Спокойный</option>
+                  <option value="arcade">Аркадный</option>
+                  <option value="minimal">Минималистичный</option>
+                </select>
+              </label>
+              <span class="form-sublabel">Стиль меняет плотность и характер музыки и эффектов, не отключая важные сигналы игры.</span>
+
+              <label style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+                <span>Звуковые эффекты (ответы, таймер)</span>
+                <input type="checkbox" id="chk-sfx-enabled" checked style="width:18px;height:18px;accent-color:var(--accent-primary);">
+              </label>
+              <div class="volume-control-row" style="display:flex;align-items:center;gap:12px;">
+                <span style="font-size:0.86rem;color:var(--text-secondary);min-width:135px;">Громкость эффектов:</span>
+                <input type="range" id="range-sfx-vol" aria-label="Громкость звуковых эффектов" min="0" max="100" value="70" style="flex:1;">
+                <span id="val-sfx-vol" style="min-width:42px;text-align:right;font-size:0.86rem;">70%</span>
+              </div>
+
+              <button type="button" id="btn-test-sound" class="btn btn-sm">Проверить звук</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Визуальные темы -->
+          <div class="form-group">
+            <label class="form-label">Визуальное оформление (Темы)</label>
+            <span class="form-sublabel">Выберите цветовую палитру интерфейса</span>
+            <div class="theme-selector-grid" role="group" aria-label="Десять цветовых тем">
+              <button type="button" class="theme-option" data-theme-choice="dark-knowledge" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#0b1320;--swatch-b:#0ea5e9;--swatch-c:#14b8a6;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>01 · Dark Knowledge</strong><small>Тёмно-синий и бирюзовый</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="light-minimal" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#f1f5f9;--swatch-b:#0284c7;--swatch-c:#0d9488;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>02 · Light Minimal</strong><small>Светлая нейтральная палитра</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="deep-space" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#07070c;--swatch-b:#6366f1;--swatch-c:#a78bfa;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>03 · Deep Space</strong><small>Космический индиго и фиолетовый</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="emerald-library" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#071a16;--swatch-b:#10b981;--swatch-c:#d1a85a;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>04 · Emerald Library</strong><small>Изумрудный и старинное золото</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="crimson-arena" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#1d0b12;--swatch-b:#e11d48;--swatch-c:#fb923c;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>05 · Crimson Arena</strong><small>Бордовый и алый акценты</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="amber-vintage" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#21190f;--swatch-b:#d97706;--swatch-c:#fbbf24;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>06 · Amber Vintage</strong><small>Тёплый графит и янтарь</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="arctic-cyan" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#071b28;--swatch-b:#06b6d4;--swatch-c:#67e8f9;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>07 · Arctic Cyan</strong><small>Ледяной синий и циан</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="royal-violet" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#170d2b;--swatch-b:#8b5cf6;--swatch-c:#ec4899;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>08 · Royal Violet</strong><small>Королевский фиолетовый и розовый</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="graphite" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#17191d;--swatch-b:#9ca3af;--swatch-c:#60a5fa;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>09 · Graphite</strong><small>Монохромный графит и сталь</small></span>
+              </button>
+              <button type="button" class="theme-option" data-theme-choice="sunset-neon" aria-pressed="false">
+                <span class="theme-option-swatches" style="--swatch-a:#1a1024;--swatch-b:#f97316;--swatch-c:#e879f9;"><i></i><i></i><i></i></span>
+                <span class="theme-option-copy"><strong>10 · Sunset Neon</strong><small>Закатный оранжевый и неон</small></span>
+              </button>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.92rem;">
+              <input type="checkbox" id="chk-reduced-motion" style="width:18px;height:18px;accent-color:var(--accent-primary);">
+              <span>Упростить анимации и визуальные переходы</span>
+            </label>
+          </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================
+         8. ЭКРАН ПРАВИЛ ИГРЫ (screen-info)
+         ================================================================== -->
+    <section id="screen-info" class="screen" aria-label="Правила игры">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Правила игры</h2>
+          <button type="button" class="btn btn-sm" data-nav-screen="screen-menu">← В главное меню</button>
+        </div>
+
+        <div class="rules-intro">Последовательное руководство: настройка матча, порядок раунда, типы заданий, начисление очков и дополнительные механики. Описаны правила, которые реально применяются в игре.</div>
+        <div class="rules-grid rules-grid-comprehensive">
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">01</span> Формат игры и участники</div>
+            <ul>
+              <li>Доступны три режима: дуэль двух игроков (за одним устройством или по сети), игра с компьютером и одиночная игра. В дуэли участвуют <strong>Левый игрок</strong> и <strong>Правый игрок</strong>; подробности локальных режимов приведены ниже.</li>
+              <li>Одна <strong>игра</strong> состоит из раундов. При включённой серии проводится заданное количество игр — от 2 до 20. После каждой игры сохраняется её результат; победитель серии определяется по числу выигранных игр, ничьи учитываются отдельно.</li>
+              <li>Перед стартом выберите области знаний и доступные типы обычных вопросов. Механики контрольных и математических раундов настраиваются отдельно.</li>
+              <li>Доступны десять областей знаний: математика, биология, физика, химия, астрономия, история, литература, информатика, география и логика.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">02</span> Игра с ботом</div>
+            <ul>
+              <li>Вы управляете <strong>Левым игроком (P1)</strong>, а компьютер занимает место <strong>Правого игрока (P2)</strong>. Все настройки матча, типы вопросов, правила начисления очков и доступные игровые механики работают по общим правилам дуэли.</li>
+              <li>Перед матчем задаются три независимые характеристики компьютера: <strong>сила</strong> влияет на вероятность правильного решения; <strong>скорость</strong> — на время размышления и промежутки между действиями; <strong>уверенность</strong> — на склонность отвечать, отказываться и выбирать риск. Изменение одной характеристики не повышает остальные.</li>
+              <li>Компьютер не отвечает мгновенно и не гарантирует правильный результат. Он может ошибаться, сомневаться, менять выбор, выполнять составные задания поэтапно, использовать доступные способности, отказаться от ответа или не успеть до окончания таймера.</li>
+              <li>В разделе <strong>«Видимость действий бота»</strong> можно отдельно скрыть использование способностей, прогноз, предварительный выбор области и сложности, а также выбор секретного задания. Скрытие меняет только отображение: сама механика продолжает работать по обычным правилам.</li>
+              <li>Профиль компьютера сохраняется отдельно от настроек обычной дуэли. Матч выполняется локально: сетевое подключение и внешний сервер для игры с ботом не нужны.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">03</span> Одиночная игра</div>
+            <ul>
+              <li>В одиночном режиме участвует только <strong>Игрок (P1)</strong>. Второго участника нет: компьютер не подменяет соперника, а результат и статистика показывают только ваши действия.</li>
+              <li>Доступны обычные, множественные и последовательные вопросы, математические и контрольные раунды, а также поддерживаемые одиночным режимом дополнительные механики. Очки за ответы рассчитываются по правилам соответствующего типа задания, без соревнования со вторым участником.</li>
+              <li>Если включён предварительный выбор области знаний и сложности, вы самостоятельно выбираете доступные параметры перед вопросом. Секретное задание становится личной целью: вы выбираете один вариант, а прогресс выполнения отслеживается по ходу игры.</li>
+              <li>Можно выбрать продолжительность по числу раундов, по достижении цели в очках или по личному запасу времени. В режиме личного времени используется только ваш таймер; когда запас заканчивается, матч завершается, а незавершённый ответ прерывается без штрафа.</li>
+              <li><strong>Скрытый прогноз</strong> в одиночной игре не используется, поскольку в нём необходимо прогнозировать действия другого участника. Сетевые настройки приватности также не влияют на одиночный матч.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">04</span> Продолжительность матча</div>
+            <ul>
+              <li><strong>По раундам:</strong> задаётся от 1 до 999 раундов. В общий лимит входят обычные, математические и контрольные раунды; математический раунд занимает место обычного.</li>
+              <li><strong>До цели по очкам:</strong> задаётся цель от 1 до 999. Проверка выполняется после завершения каждого раунда. Если игрок достиг цели и лидирует, матч заканчивается. При равном счёте после достижения цели обоими игроками начинается дополнительное время — раунды продолжаются до появления лидера.</li>
+              <li><strong>По личному запасу времени:</strong> в дуэли у каждого участника собственный фиксированный или случайный запас от 1 до 3600 секунд. Таймер запускается при появлении вопроса и останавливается после ответа или отказа. В одиночной игре действует только ваш запас. Предварительные выборы до открытия вопроса время не расходуют.</li>
+              <li>После завершения матча оставшиеся секунды переводятся в дополнительные очки: настройка задаёт, сколько секунд равны одному очку (диапазон — 1–600 секунд за очко). Эти очки учитываются при определении победителя. Когда запас любого игрока заканчивается, матч завершается; незавершённые ответы прерываются без штрафа за ошибку или тайм-аут.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">05</span> Типы обычных вопросов</div>
+            <ul>
+              <li><strong>Один ответ:</strong> четыре варианта, правильный только один. Доступны лёгкий, средний и высокий уровни сложности.</li>
+              <li><strong>Множественный вопрос:</strong> правильными могут быть от нуля до четырёх вариантов. Игрок отмечает все выбранные варианты и подтверждает набор. Можно оставить набор пустым.</li>
+              <li><strong>Последовательный вопрос:</strong> нужно расположить от двух до четырёх элементов в правильном порядке. За 1 совпавшую позицию начисляется +1,5, за 2 — +2, за 3 — +2,5, за 4 — +3; ноль совпадений даёт −1. Важна правильность каждой позиции, а не только наличие нужных элементов. До подтверждения порядок можно менять: <strong>Повторное нажатие</strong> отменяет выбранный элемент, а команда «Сбросить последовательность» очищает весь текущий порядок. В сетевой игре правильная последовательность и её длина не раскрываются сопернику до этапа раскрытия результата.</li>
+              <li>Оба игрока получают один и тот же вопрос. Для всех обычных вопросов, включая множественные и последовательные, время реакции также участвует в распределении очков. Подтверждённый ответ фиксируется и не может быть изменён.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">06</span> Порядок раунда и таймер</div>
+            <ul>
+              <li>Если выпал выбор области и сложности, он проходит до задания — обычного или контрольного. В дуэли может быть включён скрытый прогноз: тогда игроки по очереди прогнозируют действия соперника. В одиночной игре эта механика не используется. Для обычного или математического раунда после предварительных этапов проводится выбор уверенности в «Праве на риск», если механика сработала.</li>
+              <li>После предварительных этапов открывается вопрос и запускается его таймер. Контрольный вопрос использует собственное время и не запускает «Право на риск».</li>
+              <li>Левый игрок по умолчанию отвечает клавишами <strong>A / S / D / F</strong>, Правый — <strong>J / K / L / I</strong>. Клавиши отказа и все назначения управления можно перенастроить в настройках. Доступно управление мышью.</li>
+              <li>Если время вопроса истекло, неподтвердивший игрок получает результат «Время вышло». При завершении матча по личному запасу времени незавершённый ответ вместо этого прерывается без штрафа.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">07</span> Очки за вопросы с одним ответом</div>
+            <ul>
+              <li>Базовая награда за правильный ответ: <strong>лёгкий +1</strong>, <strong>средний +1,5</strong>, <strong>высокий +2</strong>.</li>
+              <li>Если оба ответили правильно с разницей не более 10 мс, каждый получает +0,5. Такой результат не увеличивает и не сбрасывает серии побед.</li>
+              <li>Если оба ответили правильно, но разница больше 10 мс, полный базовый балл и бонус серии получает более быстрый игрок; второй получает 0.</li>
+              <li>Если правильно ответил только один, он получает базовую награду и возможный бонус серии. Соперник получает −1; штраф уменьшается до −0,5, если у ответившего правильно игрока до раунда было не менее трёх побед подряд.</li>
+              <li>Два неправильных ответа или два тайм-аута дают по −1 каждому. Добровольный отказ рассчитывается отдельно по правилам механики «Ответ или отказ».</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">08</span> Очки за множественные и составные задания</div>
+            <ul>
+              <li><strong>Множественный вопрос:</strong> считается чистый результат: количество выбранных правильных вариантов минус количество выбранных неправильных. Значения +1 / +2 / +3 / +4 дают соответственно +1,5 / +2 / +2,5 / +3 очка; значение меньше +1 даёт −1. Если правильных вариантов в вопросе нет и игрок подтвердил пустой набор, это точный ответ за +1,5.</li>
+              <li><strong>Последовательность:</strong> за 1 / 2 / 3 / 4 совпавшие позиции начисляется +1,5 / +2 / +2,5 / +3. Ноль совпадений — −1.</li>
+              <li><strong>Сравнение времени и распределение очков:</strong> если оба игрока подтвердили составной ответ, игра сравнивает время и количество правильных элементов (для множественного вопроса — выбранные правильные варианты, для последовательности — позиции). При разнице до 10 мс каждый получает половину своей личной награды. При большей разнице: при равном количестве правильных элементов полный личный балл получает быстрый, второй — 0; если быстрый набрал на один правильный вариант меньше, оба получают половину своей награды; если быстрый набрал больше — он получает полный балл, второй −1; если больше набрал медленный — он получает полный балл, быстрый −1. Если нет двух подтверждённых ответов с временем, применяется личный расчёт без сравнения скорости.</li>
+              <li>Тайм-аут в обычном составном задании даёт −1. Полностью точный ответ увеличивает серию побед; частичный положительный ответ её не увеличивает и не сбрасывает. Если точный ответ соперника защищён серией не менее трёх побед до раунда, штраф проигравшему за неуспех может быть уменьшен с −1 до −0,5; отказ от ответа обрабатывается отдельно.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">09</span> Математические раунды</div>
+            <ul>
+              <li>Математический раунд — отдельная механика, а не область знаний и не уровень сложности. Генерируется пример или уравнение; ответ вводится числом.</li>
+              <li>Для примеров и уравнений отдельно выбираются тип, сложность и время. Время на каждый тип задаётся в пределах 1–180 секунд. Частота математических раундов настраивается фиксированным интервалом либо случайным шансом.</li>
+              <li>Если оба игрока ответили, сначала сравнивается правильность: правильный ответ побеждает неправильный независимо от скорости. Если оба ошиблись, выигрывает число, которое ближе к правильному. Если оба дали одинаковый результат по точности, решает скорость; разница до 10 мс считается одновременным ответом.</li>
+              <li>При сравнении двух ответов победитель получает +2, второй игрок +1. При одинаковом результате и разнице до 10 мс каждый получает +1,5. Если ответил только один игрок, он получает +2 даже при ошибке, а соперник получает −1 за тайм-аут. Отказ рассчитывается по отдельным правилам.</li>
+              <li>Обычные награды за лёгкую, среднюю или высокую сложность здесь не применяются. Победитель математического раунда увеличивает серию побед, проигравший сбрасывает её; при ничьей обе серии сохраняются. Для «Права на риск» успешен только точный ответ.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">10</span> Серии побед</div>
+            <ul>
+              <li><strong>Серия побед</strong> изменяется по правилам конкретного типа задания. Бонус появляется при достижении третьей победы подряд: 3-я — +1, 4-я — +1,5, 5-я и каждая следующая — +2. Он добавляется к очкам игрока, чья серия увеличилась; в некоторых типах задания обе серии могут увеличиться одновременно.</li>
+              <li>В обычном вопросе с одним ответом победа увеличивает серию; проигрыш сбрасывает её. Если оба ответили правильно практически одновременно (до 10 мс включительно), обе серии сохраняются; если оба ответили правильно с большей разницей, серия увеличивается у более быстрого, а серия второго сохраняется.</li>
+              <li>В множественном вопросе серия растёт только за точный набор; чистый результат меньше 1, тайм-аут или отказ сбрасывает её. Исключение: если правильных вариантов в задании нет и игрок подтвердил пустой набор, ответ считается точным и серия увеличивается. Положительный, но неточный набор сохраняет серию без увеличения. В последовательности только полностью точный ответ увеличивает серию; любой частичный ответ сохраняет серию, а тайм-аут или отказ сбрасывает.</li>
+              <li>В математическом раунде серия увеличивается у победителя и сбрасывается у проигравшего; при равном результате серии сохраняются. Контрольные вопросы не меняют серии. Серии побед и поражений можно включать независимо; их случайная вероятность выбирается один раз в начале каждой игры.</li>
+              <li><strong>Серия поражений</strong> — отдельный счётчик, а не штраф и не дополнительное начисление очков. В вопросе с одним ответом и в математике неправильный ответ увеличивает счётчик, правильный сбрасывает. В множественном задании чистый результат меньше 1 увеличивает его, точный ответ сбрасывает, положительный частичный результат не меняет. В последовательности ноль совпадений увеличивает счётчик, точный ответ сбрасывает, положительный частичный результат не меняет. Тайм-аут сбрасывает счётчик, отказ сохраняет. Контрольные вопросы на него не влияют.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">11</span> Контрольные вопросы</div>
+            <ul>
+              <li>Контрольный вопрос появляется после заданного числа обычных раундов либо по случайному шансу. Математический раунд занимает обычное место в счётчике интервала; сам контрольный раунд счётчик обнуляет. В случайном режиме перед каждой подходящей проверкой выбирается новый шанс из установленного диапазона.</li>
+              <li>Контрольный вопрос занимает один раунд общего лимита. Для него отдельно выбираются допустимые области знаний, типы вопросов и время от 1 до 180 секунд. Можно использовать области матча или задать собственный набор.</li>
+              <li>Для вопроса с одним правильным ответом: если правильно ответил только один игрок, он получает +10, а соперник за ошибку или тайм-аут — −5. Если оба ответили правильно, при разнице до 10 мс оба получают +5; иначе быстрый получает +7, второй +3. Если оба ошиблись или не успели — по −5. Добровольный отказ вместо ответа стоит −3.</li>
+              <li>В контрольном множественном вопросе используется чистый результат — число выбранных правильных вариантов минус число выбранных неправильных: значения +1 / +2 / +3 / +4 дают +1,5 / +2 / +2,5 / +3, а значение меньше +1 даёт −5. Если правильных вариантов нет и игрок подтвердил пустой набор, это точный ответ за +1,5. В контрольной последовательности за 1 / 2 / 3 / 4 совпавшие позиции,  Ноль совпадений или тайм-аут — −5; отказ — −3. Если оба игрока подтвердили составные ответы, их личные результаты распределяются по времени и числу правильных элементов.</li>
+              <li>В контрольном раунде не действуют «Право на риск» и серии побед/поражений. Для последовательности, в том числе в контрольном последовательном вопросе, за 1 / 2 / 3 / 4 верные позиции начисляется +1,5 / +2 / +2,5 / +3; ноль верных позиций или тайм-аут — −5; отказ — −3. Скрытый прогноз и «Ответ или отказ» могут сработать отдельно, если включены и выпали по своему расписанию.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">12</span> Право на риск</div>
+            <ul>
+              <li>Механика может появиться перед обычным или математическим раундом. Частота задаётся интервалом либо диапазоном случайного шанса; контрольные вопросы не запускают выбор уверенности.</li>
+              <li>Перед вопросом каждый игрок выбирает <strong>«Осторожно»</strong> или <strong>«Уверенно»</strong>. На выбор даётся фиксированное время либо случайное целое число из настроенного диапазона от 1 до 180 секунд. При истечении времени автоматически выбирается осторожный вариант.</li>
+              <li>Осторожный выбор не добавляет бонуса и не меняет обычный расчёт. Уверенный успешный результат даёт дополнительно +0,5; уверенная ошибка добавляет к обычному штрафу ещё −0,5.</li>
+              <li>Для одиночного вопроса и математического примера нужен правильный ответ. Для последовательности допускается одна неверная позиция. Для множественного задания проверяется количество выбранных правильных вариантов: допустимо отстать от полного количества не более чем на один; если правильных вариантов нет, нужен пустой набор.</li>
+              <li>Уверенный отказ от ответа стоит −1. Тайм-аут не даёт отдельного модификатора «Права на риск».</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">13</span> Скрытый прогноз</div>
+            <ul>
+              <li>Перед выбранным раундом каждый игрок прогнозирует результат соперника: сначала Левый игрок — результат Правого, затем Правый — результат Левого.</li>
+              <li>Прогноз может быть правильным ответом, ошибкой, отказом или тайм-аутом. Для множественных и последовательных заданий также учитывается частичный ответ — вариант «Ответит не в полном объёме».</li>
+              <li>Совпавший прогноз приносит +1 очко, несовпавший — −1. Очки прогноза добавляются к результату раунда отдельно и не меняют правильность ответа или серии.</li>
+              <li>Частота задаётся фиксированным интервалом либо шансом. В случайном режиме перед каждой подходящей проверкой выбирается новый процент из заданного диапазона и выполняется отдельная проверка появления механики. Время прогноза задаётся фиксированным значением либо случайным целым числом из выбранного диапазона от 1 до 180 секунд.</li>
+              <li>В сетевой игре можно скрывать прогноз от соперника до раскрытия результата. Прогноз может появляться и перед контрольным вопросом.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">14</span> Ответ или отказ</div>
+            <ul>
+              <li>Когда механика выпала для раунда, игрок может вместо ответа добровольно отказаться. В обычном или математическом раунде первый последовательный отказ стоит 0, каждый следующий отказ без промежуточного ответа — −0,5.</li>
+              <li>Если перед раундом выбран вариант «Уверенно» в «Праве на риск», отказ стоит −1 вместо обычного штрафа за повторный отказ. В контрольном раунде отказ всегда стоит −3.</li>
+              <li>Отказ не считается ответом и не даёт времени реакции. Он завершает возможность игрока отвечать в текущем раунде.</li>
+              <li>Любой подтверждённый ответ или тайм-аут сбрасывает счётчик последовательных отказов. Сам отказ увеличивает его.</li>
+              <li>Частота появления задаётся интервалом или случайным процентом. Расписание имеет фиксированную периодичность либо случайный шанс 0–100%; это общее расписание, которое учитывает обычные и контрольные раунды. Математический раунд занимает обычное место в расписании.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">15</span> Выбор области и сложности</div>
+            <ul>
+              <li>При включённой механике выбор проходит перед подходящим обычным или контрольным вопросом. Математические раунды создаются отдельно и этим выбором не управляются.</li>
+              <li>В качестве источника можно использовать только области и сложности, выбранные перед матчем, либо разрешить все допустимые варианты. Настройка также позволяет ограничить выбор только областью или только сложностью.</li>
+              <li>По умолчанию один игрок выбирает область, второй — сложность. Первый выбирающий определяется случайно при первом появлении, затем право первого выбора чередуется. Можно включить режим, в котором один игрок выбирает оба параметра; право такого выбора также чередуется.</li>
+              <li>Частота задаётся интервалом или случайным шансом от 0 до 100%. При случайном режиме перед каждой подходящей проверкой выбирается новое значение из установленного диапазона. Значение 0% не запускает событие, 100% запускает при каждой проверке.</li>
+              <li>Выбор не начисляет очки и не расходует время активного вопроса. Если для выбранной комбинации нет подходящего задания, игра использует штатный подбор доступного вопроса.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">16</span> Способности</div>
+            <ul>
+              <li><strong>50/50:</strong> оставляет два варианта, один из которых правильный. Работает только в вопросах с одним правильным вариантом; не работает в математических, множественных и последовательных заданиях.</li>
+              <li><strong>Проверка ответа:</strong> проверяет выбранный или следующий выбранный элемент. В последовательности проверяется выбранный элемент и его позиция, во множественном вопросе — выбранный вариант, в математике — введённое число. Проверка показывает верность элемента, но не фиксирует и не отправляет весь ответ.</li>
+              <li><strong>Щит:</strong> если итоговое изменение очков игрока за раунд отрицательное, оно заменяется на 0. Положительные и нулевые результаты не меняются.</li>
+              <li>У каждого игрока собственный запас зарядов. Для каждой способности отдельно задаются начальный запас, скорость восстановления в раундах и предел запаса. Один и тот же тип способности можно использовать не более одного раза за раунд. При случайном выборе способностей в начале каждой игры случайно определяется непустая комбинация из отмеченных способностей; в течение этой игры набор не меняется.</li>
+              <li>Если видимость применения не скрыта настройкой приватности, первый игрок, публично активировавший способность в раунде, получает преимущество в 1 секунду при сравнении времени ответа.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card">
+            <div class="rules-card-title"><span class="rules-number">17</span> Секретные задания и итог</div>
+            <ul>
+              <li>Секретные задания — индивидуальные цели на выполнение определённых действий: по областям знаний, сложностям, игровым механикам или общим условиям. Доступные категории целей зависят от включённых механик.</li>
+              <li>В дуэли каждый участник выбирает одну цель из заданного в настройках количества предложенных вариантов; в одиночной игре такую личную цель выбираете только вы. Если таймер выбора включён, длительность задаётся фиксированно либо случайным целым числом в пределах 1–180 секунд. Прогресс отслеживается автоматически по ходу игры. Само задание не начисляет отдельные очки и не заменяет обычные правила подсчёта.</li>
+              <li>Вероятность появления проверяется один раз в начале каждой игры: если задан диапазон шанса, из него сначала выбирается одно значение, затем определяется появление задания. Время выбора и видимость настраиваются отдельно. В серии задание разыгрывается заново для каждой новой игры.</li>
+              <li>После раунда показываются правильный ответ, выбранные игроками ответы, статус, время реакции, изменение очков и текущий счёт. После завершения игры показывается итог матча; в серии дополнительно учитываются результаты всех игр.</li>
+            </ul>
+          </article>
+
+          <article class="rules-card rules-card-wide">
+            <div class="rules-card-title"><span class="rules-number">18</span> Важные общие принципы</div>
+            <ul>
+              <li>Четыре независимые механики — контрольные вопросы, «Право на риск», «Ответ или отказ» и «Скрытый прогноз» — дают 16 возможных сочетаний. Включение одной механики не активирует остальные.</li>
+              <li>Фиксированная частота запускает механику по заданному интервалу. Для контрольных вопросов, математики, «Права на риск», «Ответа или отказа», скрытого прогноза и выбора области/сложности случайный шанс проверяется отдельно в каждом подходящем раунде: из диапазона выбирается новый процент, затем выполняется проверка. Для серий побед/поражений и секретных заданий шанс выбирается один раз в начале каждой игры.</li>
+              <li>Повторные вопросы исключаются из доступного пула, пока в нём остаются неиспользованные задания. В режиме матча по времени, когда пул исчерпан, он может быть обновлён для продолжения игры.</li>
+              <li>Порог одновременного ответа в локальной игре — разница не более 10 мс. В сетевой игре порог может быть увеличен с учётом синхронизации времени между устройствами.</li>
+              <li>Механики включаются независимо друг от друга и имеют отдельные настройки частоты и условий. Их совместная работа ограничена правилами конкретных типов: «Право на риск» действует только в обычных и математических раундах; способности 50/50 не работают в составных и математических заданиях; контрольный раунд не меняет серии и не запускает «Право на риск».</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПЕРЕНАЗНАЧЕНИЯ КЛАВИШИ -->
+  <div id="modal-remap" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-remap-title" aria-describedby="modal-remap-desc">
+    <div class="modal-box">
+      <h3 id="modal-remap-title" style="font-size:1.3rem;font-weight:800;margin-bottom:10px;">Нажмите новую клавишу</h3>
+      <p id="modal-remap-desc" style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:16px;"></p>
+      <div id="modal-remap-error" role="status" aria-live="polite" style="display:none;margin-bottom:16px;padding:10px;border-radius:8px;background:var(--status-wrong-bg);color:var(--status-wrong);font-size:0.88rem;font-weight:600;"></div>
+      <button type="button" id="btn-cancel-remap" class="btn">Отмена (Esc)</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО АВТОПАУЗЫ ПРИ ПОТЕРЕ ФОКУСА ОКНА -->
+  <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-pause-title" aria-describedby="modal-pause-desc">
+    <div class="modal-box">
+      <h3 id="modal-pause-title" style="font-size:1.35rem;font-weight:800;margin-bottom:10px;">Игра на паузе</h3>
+      <p id="modal-pause-desc" style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:20px;">
+        Таймер раунда приостановлен с сохранением оставшегося времени. Нажмите <kbd id="pause-overlay-resume-key">F10</kbd> или кнопку ниже, чтобы продолжить. В сетевой игре управлять паузой может только создатель комнаты.
+      </p>
+      <button type="button" id="btn-resume-pause" class="btn btn-primary btn-lg">Продолжить раунд</button>
+    </div>
+  </div>
+
+  <!-- ПОДКЛЮЧЕНИЕ ЛОКАЛЬНЫХ МОДУЛЕЙ ИГРЫ (БЕЗ ИНТЕРНЕТА И БЕЗ ES-MODULE CORS ОГРАНИЧЕНИЙ) -->
+  <script src="js/data.js"></script>
+  <script src="js/flags.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/category-registry.js"></script>
+  <script src="js/categories/mathematics.js"></script>
+  <script src="js/categories/biology.js"></script>
+  <script src="js/categories/physics.js"></script>
+  <script src="js/categories/chemistry.js"></script>
+  <script src="js/categories/astronomy.js"></script>
+  <script src="js/categories/history.js"></script>
+  <script src="js/categories/literature.js"></script>
+  <script src="js/categories/informatics.js"></script>
+  <script src="js/categories/geography.js"></script>
+  <script src="js/categories/logic.js"></script>
+  <script src="js/multiple-questions.js"></script>
+  <script src="js/sequence-questions.js"></script>
+  <script src="js/math-questions.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/match-analytics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/secret-assignments.js"></script>
+  <script src="js/bot.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-question-bank.js"></script>
+  <script src="js/i18n-bank-mathematics.js"></script>
+  <script src="js/i18n-bank-biology.js"></script>
+  <script src="js/i18n-bank-physics.js"></script>
+  <script src="js/i18n-bank-chemistry.js"></script>
+  <script src="js/i18n-bank-history.js"></script>
+  <script src="js/i18n-bank-informatics.js"></script>
+  <script src="js/i18n-bank-literature.js"></script>
+  <script src="js/i18n-bank-logic.js"></script>
+  <script src="js/i18n-bank-options.js"></script>
+  <script src="js/i18n-generated.js"></script>
+  <script src="js/i18n-generated-stems.js"></script>
+  <script src="js/i18n-rules.js"></script>
+  <script src="js/i18n-runtime.js"></script>
+  <script src="js/i18n-audit-fixes.js"></script>
+  <script src="js/i18n-live-ui.js"></script>
+</body>
+</html>
